@@ -74,8 +74,8 @@ describe("the dashboard's decks", () => {
 
     const hint = await screen.findByRole("note");
 
-    expect(hint.textContent).toContain("Deck 00");
-    expect(hint.textContent).toMatch(/Deck 19 has 100 words due\.|20 decks have a lot of words due:/);
+    expect(hint.textContent).toContain("20 decks have a lot of words due:");
+    expect(hint.textContent).toContain("Deck 00 · 100 words due");
     expect(hint.textContent).not.toContain("Deck 20");
     expect(requests).toEqual([{ sort: "due", limit: 200 }]);
   });
@@ -84,7 +84,7 @@ describe("the dashboard's decks", () => {
     const requests = serve(Array.from({ length: 230 }, (_, i) => due(i, 50)));
     render(<DashboardPage />);
 
-    const hint = await screen.findByText(/Deck 229 has 50 words due\.|230 decks have a lot of words due:/);
+    const hint = await screen.findByText("230 decks have a lot of words due:");
 
     expect(hint).toBeDefined();
     expect(requests).toEqual([
@@ -100,8 +100,8 @@ describe("the dashboard's decks", () => {
 
     const hint = await screen.findByRole("note");
 
-    expect(hint.textContent).toMatch(/Deck 02( has |\s*·\s*)40 words due/);
-    expect(hint.textContent).toMatch(/Deck 03( has |\s*·\s*)31 words due/);
+    expect(hint.textContent).toContain("Deck 02 · 40 words due");
+    expect(hint.textContent).toContain("Deck 03 · 31 words due");
     expect(hint.textContent).not.toContain("Deck 00");
     expect(hint.textContent).not.toContain("Deck 04");
   });
