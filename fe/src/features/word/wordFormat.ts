@@ -52,9 +52,9 @@ export const MATURITY_LABEL = { new: "New", learning: "Learning", mature: "Matur
 
 export const percent = (ratio: number | null): string => (ratio === null ? dash : `${Math.round(ratio * 100)}%`);
 
-export const barWidth = (ratio: number | null): string => `${Math.round((ratio ?? 0) * 100)}%`;
+export const NO_ANSWERS = "No answers yet";
 
-export const modeAccuracy = (ratio: number | null): string => (ratio === null ? "No answers yet" : percent(ratio));
+export const modeAccuracy = (ratio: number | null): string => (ratio === null ? NO_ANSWERS : percent(ratio));
 
 export const stability = (stabilityDays: number | null): string =>
   stabilityDays === null ? dash : `${stabilityDays.toFixed(1)}d`;

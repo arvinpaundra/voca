@@ -16,6 +16,7 @@ import {
   dueDay,
   instantMillis,
   modeAccuracy,
+  NO_ANSWERS,
   percent,
   ratingLabel,
   seconds,
@@ -36,9 +37,9 @@ const dueLabel = (stats: WordDrillStats, now: DateTime.Utc, timezone: string): s
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="legend" style={{ justifyContent: "space-between" }}>
+    <div className="legend">
       <span>{label}</span>
-      <b>{value}</b>
+      <b className={value === NO_ANSWERS ? "none" : undefined}>{value}</b>
     </div>
   );
 }
@@ -135,10 +136,12 @@ export function DrillPanel({
             ]}
           />
 
-          <Fact label="Easy mode accuracy" value={modeAccuracy(stats.accuracy.easy)} />
-          <Fact label="Hard mode accuracy" value={modeAccuracy(stats.accuracy.hard)} />
-          <Fact label="First seen" value={stats.firstSeen === null ? dash : shortDate(stats.firstSeen, timezone)} />
-          <Fact label="Last reviewed" value={stats.lastReviewed === null ? dash : shortDate(stats.lastReviewed, timezone)} />
+          <div className="facts">
+            <Fact label="Easy mode accuracy" value={modeAccuracy(stats.accuracy.easy)} />
+            <Fact label="Hard mode accuracy" value={modeAccuracy(stats.accuracy.hard)} />
+            <Fact label="First seen" value={stats.firstSeen === null ? dash : shortDate(stats.firstSeen, timezone)} />
+            <Fact label="Last reviewed" value={stats.lastReviewed === null ? dash : shortDate(stats.lastReviewed, timezone)} />
+          </div>
         </Card>
 
         <Card aria-label="Confused with">
