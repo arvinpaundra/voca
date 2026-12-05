@@ -5,6 +5,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { StatStrip } from "../../components/StatStrip";
+import { WordText } from "../../components/WordText";
 import {
   MATURITY_LABEL,
   dash,
@@ -152,7 +153,7 @@ export function DrillPanel({
               {confused.map((entry) => (
                 <li key={entry.wordSlug}>
                   <span className="t" lang={termLang} dir="auto">
-                    {entry.term}
+                    <WordText text={entry.term} faceLang={termLang} />
                   </span>
                   <span className="muted">{times(entry.count)}</span>
                 </li>
