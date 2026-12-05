@@ -2,7 +2,12 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent
 import { X } from "lucide-react";
 import { Button } from "./Button";
 
-const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+const PROMPT_FOOT_STYLE: CSSProperties = {
+  borderTop: 0,
+  background: "#fff",
+};
+
+const FOCUSABLE ="button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 const DIALOG_STYLE: CSSProperties = {
   border: 0,
@@ -193,7 +198,7 @@ function DiscardPrompt({ onKeep, onDiscard }: DiscardPromptProps) {
             <X className="i" aria-hidden="true" />
           </button>
         </div>
-        <div className="modal-foot modal-foot-stack">
+        <div className="modal-foot modal-foot-stack" style={PROMPT_FOOT_STYLE}>
           <button ref={keepEditing} type="button" className="btn btn-ghost" onClick={onKeep}>
             Keep editing
           </button>
