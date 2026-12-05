@@ -6,7 +6,7 @@ How the decision thread turns a feature into merged code with cheap implementer 
 
 | Role | Model | Owns |
 |---|---|---|
-| Product | the session's model, in a **fresh session per goal** | what to build, why, and what the user sees: `docs/01-functional-requirements.md` (goal, behaviour, acceptance criteria, priority) and its UI design `docs/design/fr-<id>.html` (screens, states, copy). Never the how |
+| Product | the session's model, in a **fresh session per goal** | what to build, why, and what the user sees: `docs/01-functional-requirements.md` (goal, behaviour, acceptance criteria, priority) with each screen's states and copy written into the FR; its UI design is throwaway and never committed. Never the how |
 | Decision thread (architect) | the session's model, in a **fresh session per feature** | how to build it: decisions, the rest of `docs/`, `contract/`, task issues, locked tests and stubs, `scripts/`, `lint/`, `.claude/`. Never rewrites an FR or its design |
 | Dispatcher | **no agent**: `scripts/dispatch.ts` | worktrees, sessions, replies, repair rounds |
 | Implementer | Haiku, a **fresh headless session per task** (`.claude/agents/implementer.md`) | the files in its task's `allow` list |
