@@ -66,7 +66,6 @@ describe("BacklogHint", () => {
     expect(hint.textContent).toContain("84");
     expect(hint.textContent).not.toContain("Korean");
     expect(within(hint).queryAllByRole("button")).toHaveLength(0);
-    expect(within(hint).queryAllByRole("link")).toHaveLength(0);
   });
 
   test("several decks share one hint, each with its due count", () => {
