@@ -95,6 +95,8 @@ function CsvImportDialog({ deckSlug, onClose, onImported }: CsvImportDialogProps
       open
       title="Import CSV"
       description="Add the words in a CSV file to this deck. Nothing is imported if the file has errors."
+      busy={busy}
+      dirty={file !== undefined && summary === null}
       onClose={onClose}
       footer={
         summary !== null ? (

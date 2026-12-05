@@ -139,6 +139,8 @@ function ImportDecksDialog({ onClose }: { onClose: () => void }) {
       open
       title="Import decks"
       description="Each CSV file becomes a new deck. The files import in the background; you can leave this page."
+      busy={busy}
+      dirty={files.length > 0 || termLang !== "" || meaningLang !== ""}
       onClose={onClose}
       footer={
         <>

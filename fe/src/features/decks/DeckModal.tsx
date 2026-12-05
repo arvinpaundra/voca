@@ -46,6 +46,12 @@ function DeckEditor({ deck, onClose, onSaved }: DeckEditorProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const dirty =
+    title !== (deck?.title ?? "") ||
+    description !== (deck?.description ?? "") ||
+    termLang !== (deck?.termLang ?? "") ||
+    meaningLang !== (deck?.meaningLang ?? "");
+
   const changeTermLang = (value: string) => {
     setTermLang(value);
     setLanguageErrors((previous) => ({ ...previous, termLang: null }));
@@ -107,6 +113,8 @@ function DeckEditor({ deck, onClose, onSaved }: DeckEditorProps) {
       open
       title={deck === undefined ? "New deck" : "Edit deck"}
       description={deck === undefined ? "A deck holds the words you want to learn." : "Change the deck's title, description or languages."}
+      busy={busy}
+      dirty={dirty}
       onClose={onClose}
       footer={
         <>

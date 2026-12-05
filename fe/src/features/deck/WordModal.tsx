@@ -46,9 +46,13 @@ type WordEditorProps = {
   onSaved: () => void;
 };
 
+const differs = (draft: WordDraft, opening: WordDraft): boolean =>
+  (Object.keys(opening) as Array<keyof WordDraft>).some((name) => draft[name] !== opening[name]);
+
 function WordEditor({ deck, labels, word, onClose, onSaved }: WordEditorProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState<WordDraft>(word === undefined ? emptyDraft : draftFromWord(word));
+  const opening = word === undefined ? emptyDraft : draftFromWord(word);
+  const [draft, setDraft] = useState<WordDraft>(opening);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,6 +87,8 @@ function WordEditor({ deck, labels, word, onClose, onSaved }: WordEditorProps) {
       open
       title={word === undefined ? "Add word" : "Edit word"}
       description={word === undefined ? "Add a word to this deck." : "Change this word."}
+      busy={busy}
+      dirty={differs(draft, opening)}
       onClose={onClose}
       footer={
         <>

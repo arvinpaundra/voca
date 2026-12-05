@@ -138,6 +138,8 @@ export function AddWordsModal({ deck, labels, onClose, onSaved }: AddWordsModalP
     <Modal
       open
       title="Add words"
+      busy={busy}
+      dirty={rows.some((row) => Object.values(row.draft).some((value) => value !== ""))}
       onClose={onClose}
       footer={
         <>
