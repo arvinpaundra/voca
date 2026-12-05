@@ -200,7 +200,7 @@ CREATE TABLE reviews (
   scheduled_days    integer NOT NULL
 );
 -- race: double submit of attempt 1 scheduling the card twice
-CREATE UNIQUE INDEX ON reviews (session_id, word_id);
+CREATE UNIQUE INDEX ON reviews (session_id, word_id, drill);   -- one first attempt per card and session (FR-39)
 CREATE INDEX ON reviews (word_id, drill, reviewed_at);
 CREATE INDEX ON reviews (learner_id, reviewed_at);     -- activity heatmap, deck stats
 
