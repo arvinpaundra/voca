@@ -23,6 +23,7 @@ export function Modal({
   onClose: () => void;
   footer?: ReactNode;
   busy?: boolean;
+  dirty?: boolean;
   closeOnBackdrop?: boolean;
   stackFooter?: boolean;
   children: ReactNode;
