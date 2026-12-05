@@ -4,33 +4,7 @@ import { DeckTooSmallError } from "./errors.ts"
 import { scoreFor } from "./similarity.ts"
 import { appliesTo, answerKey, type StudyWord } from "./words.ts"
 
-/**
- * Hard words: each word is asked once, in the drill where its hard card is most overdue. Due words come first, most
- * overdue first, then the rest by due. `due` is epoch milliseconds; a card is due before `dueBefore`.
- */
-export const pickHard = <T extends { readonly wordId: bigint; readonly due: number }>(input: {
-  readonly cards: ReadonlyArray<T>
-  readonly dueBefore: number
-  readonly size: number
-}): Array<T> => {
-  const earliest = new Map<bigint, T>()
-
-  for (const card of input.cards) {
-    const current = earliest.get(card.wordId)
-
-    if (current === undefined || card.due < current.due) {
-      earliest.set(card.wordId, card)
-    }
-  }
-
-  const isDue = (card: T): boolean => card.due < input.dueBefore
-
-  return [...earliest.values()]
-    .sort((a, b) => Number(isDue(b)) - Number(isDue(a)) || a.due - b.due)
-    .slice(0, input.size)
-}
-
-/** One word asked in one drill. */
+/** One card: one word asked in one drill. */
 export interface Pick {
   readonly word: StudyWord
   readonly drill: Drill
@@ -39,23 +13,16 @@ export interface Pick {
 /** A card's key in the due index: one card per word and drill. */
 export const cardKey = (wordId: bigint, drill: Drill): string => `${wordId}:${drill}`
 
-/**
- * Due words first, most overdue first. Each word is asked once, in the drill where its card is most overdue.
- * `dueAt` holds epoch milliseconds per card key; a card is due when it is before `dueBefore`.
- */
-export const pickDue = (input: {
+const dueCardsOf = (input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly dueBefore: number
-  readonly size: number
 }): Array<{ readonly pick: Pick; readonly due: number }> => {
   const due: Array<{ readonly pick: Pick; readonly due: number }> = []
 
-  for (const word of input.words) {
-    let earliest: { readonly drill: Drill; readonly due: number } | null = null
-
-    for (const drill of input.drills) {
+  for (const drill of input.drills) {
+    for (const word of input.words) {
       if (!appliesTo(drill, word)) {
         continue
       }
@@ -66,33 +33,31 @@ export const pickDue = (input: {
         continue
       }
 
-      if (earliest === null || at < earliest.due) {
-        earliest = { drill, due: at }
-      }
-    }
-
-    if (earliest !== null) {
-      due.push({ pick: { word, drill: earliest.drill }, due: earliest.due })
+      due.push({ pick: { word, drill }, due: at })
     }
   }
 
-  // A stable sort keeps the deck's order between words due at the same instant.
-  return due.sort((a, b) => a.due - b.due).slice(0, input.size)
+  // A stable sort keeps the deck's order between cards due at the same instant.
+  return due.sort((a, b) => a.due - b.due)
 }
 
 /**
- * New words: round-robin over the drills, each time taking the oldest word that the drill applies to, has no card in
- * that drill and isn't taken yet. Stops at `limit`, which may be zero or negative.
+ * New cards: round-robin over the drills, each time taking the oldest word that the drill applies to, has no card in
+ * that drill and isn't already picked in it. Stops at `limit`, which may be zero or negative.
  */
-export const pickNew = (input: {
+const newCardsOf = (input: {
   readonly words: ReadonlyArray<StudyWord>
-  readonly hasCard: (wordId: bigint, drill: Drill) => boolean
+  readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
-  readonly taken: ReadonlySet<bigint>
   readonly limit: number
 }): Array<Pick> => {
   const picks: Array<Pick> = []
-  const taken = new Set(input.taken)
+  const picked = new Set<string>()
+  const isFree = (word: StudyWord, drill: Drill): boolean => {
+    const key = cardKey(word.id, drill)
+
+    return appliesTo(drill, word) && !input.dueAt.has(key) && !picked.has(key)
+  }
   let progressed = true
 
   while (picks.length < input.limit && progressed) {
@@ -103,21 +68,53 @@ export const pickNew = (input: {
         break
       }
 
-      const word = input.words.find(
-        (candidate) => !taken.has(candidate.id) && appliesTo(drill, candidate) && !input.hasCard(candidate.id, drill)
-      )
+      const word = input.words.find((candidate) => isFree(candidate, drill))
 
       if (word === undefined) {
         continue
       }
 
-      taken.add(word.id)
+      picked.add(cardKey(word.id, drill))
       picks.push({ word, drill })
       progressed = true
     }
   }
 
   return picks
+}
+
+/**
+ * The cards of a deck session, up to `size`: every due card of the selected drills, most overdue first, then new cards
+ * round-robin across the drills. A word can come once in each drill.
+ */
+export const pickCards = (input: {
+  readonly words: ReadonlyArray<StudyWord>
+  readonly dueAt: ReadonlyMap<string, number>
+  readonly drills: ReadonlyArray<Drill>
+  readonly dueBefore: number
+  readonly size: number
+}): Effect.Effect<Array<Pick>> => {
+  const due = dueCardsOf(input).slice(0, input.size).map(({ pick }) => pick)
+  const fresh = newCardsOf({
+    words: input.words,
+    dueAt: input.dueAt,
+    drills: input.drills,
+    limit: input.size - due.length
+  })
+
+  return Effect.succeed([...due, ...fresh])
+}
+
+/** The cards of a Hard Words session, up to `size`: every hard card, due ones first, most overdue first. */
+export const pickHardCards = <T extends { readonly wordId: bigint; readonly drill: Drill; readonly due: number }>(input: {
+  readonly cards: ReadonlyArray<T>
+  readonly dueBefore: number
+  readonly size: number
+}): Effect.Effect<Array<T>> => {
+  const isDue = (card: T): boolean => card.due < input.dueBefore
+  const ordered = [...input.cards].sort((a, b) => Number(isDue(b)) - Number(isDue(a)) || a.due - b.due)
+
+  return Effect.succeed(ordered.slice(0, input.size))
 }
 
 /** Hard distractors are drawn from this many of the most similar candidates. */
