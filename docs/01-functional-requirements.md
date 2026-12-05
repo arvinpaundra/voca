@@ -90,8 +90,6 @@ Layout on the word page:
 - The paired lines become four facts, one per line: Easy mode accuracy, Hard mode accuracy, First seen, Last reviewed. A mode with no answers reads "No answers yet", never "—".
 - History stays a table on desktop. At 640 px and narrower, each attempt is one block: the date and time with "Right · Good" (or "Wrong · Again") on the first line, and "2.8s · recall 88% · next in 12d" on the second; no column header. A first attempt with no prediction reads "recall —".
 
-**UI:** `docs/design/fr-6.html`
-
 **Acceptance**
 - At 390 px, in WebKit and Chromium, the six Effort and fluency numbers in each row share the same top edge, including when a label wraps to two lines.
 - Easy and hard mode accuracy show as two separate lines; a mode with no answers reads "No answers yet".
@@ -214,8 +212,6 @@ The signed-in home at `/app`, top to bottom:
 - **Progress:** cards by maturity (new, learning, mature), true retention and calibration over 30 days, reviews per day over 30 days, and the due forecast for the next 7 study days.
 - **My decks:** each deck with its languages, word count and due count.
 - **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all: "2 decks have a lot of words due:", one line per deck ("DAY 7 N3 · 112 words due"), largest due count first, then "You can snooze a deck from its page." on its own line. At most 5 decks are listed; when more qualify, the lead line counts them all ("8 decks have a lot of words due:") and a last line "and 3 more decks" ("and 1 more deck") links to My decks. Each deck title links to its deck page, where it can be snoozed. The hint is one column of text at every width, and a long deck title wraps inside it. It has no button and no dismiss. It goes away once no deck qualifies.
-
-**UI:** `docs/design/fr-19.html`
 - **Won't:** tags, weekly chart, "words mastered", "best deck". They need definitions the data model does not have.
 
 **Acceptance**
@@ -359,8 +355,6 @@ Extends FR-2 and FR-6. The word modal shows five metrics for each of up to four 
 - While the metrics load, the list shows placeholder rows; if they fail, "The word's metrics could not be loaded." under the heading.
 - **Won't:** change the metrics themselves, or the word page.
 
-**UI:** `docs/design/fr-27.html`
-
 **Acceptance**
 - Opening the word modal shows every direction folded, each with its label and recall-now percentage.
 - On the Learner's own deck, a divider and the "Word stats" heading sit between the word's content and its directions; a Community preview shows neither.
@@ -486,8 +480,6 @@ Extends FR-23. A Voca link pasted into X, WhatsApp, Slack, Telegram or iMessage 
 - A link to any other page (sign-in, Dashboard, a deck) shows the same card. The card never shows private content such as a deck's title or words.
 - **Won't:** a card per public deck or per word, per-language cards, a card that changes with the Learner, or a Facebook app (`fb:app_id`).
 
-**UI:** `docs/design/fr-33.html`
-
 **Acceptance**
 - The HTML served for `/`, `/login` and a deck URL, fetched without running JavaScript, has `og:title`, `og:description`, `og:image`, `og:url`, `og:type`, `twitter:card` ("summary_large_image") and `twitter:image`.
 - `og:image` and `twitter:image` are absolute `https://` URLs. Opening one without signing in returns a 1200×630 PNG under 300 KB.
@@ -510,8 +502,6 @@ Extends FR-30, FR-16 and FR-17. The word font changes every character of a Japan
   - 15 or more: 24 px on a phone, 32 px on desktop.
 - On a phone (narrower than 640 px), once a question is answered, the result bar with Next is pinned to the bottom of the screen, above the browser's safe area, and never covers the last option. On wider screens it stays below the answers, as today.
 - **Won't:** a style for Arabic, Hebrew, Thai, Cyrillic or other scripts (they keep the app font), a style for pinyin, a font change for form inputs, new styles, prompt sizing for flashcards.
-
-**UI:** `docs/design/fr-34.html`
 
 **Acceptance**
 - After choosing Handwriting, a `ja` word whose example is `セールでTシャツを3枚買った。` renders the kana and kanji of the example in the Handwriting face and `T` and `3` in the app font, on the deck page, in the word modal, on the word page, in a study session and on a flashcard.
@@ -543,8 +533,6 @@ Extends FR-4 and FR-29, and replaces FR-25. Learners already keep vocabulary in 
 - The "Download template" link is removed. The file picker's hint reads "CSV with a header row · UTF-8 · up to 5 MB" ("· 5 MB each" in Import decks).
 - Matches aren't remembered: choosing other files, or reopening the modal, starts again from the headers.
 - **Won't:** two columns of one file on one field, one column name meaning different fields in different files of one batch, remembering matches between imports, typing column names instead of reading the files, files without a header row, choosing which row is the header, merging or splitting columns, a template download.
-
-**UI:** `docs/design/fr-35.html`
 
 **Acceptance**
 - Picking a file with header `kosakata,arti,cara baca` lists 3 columns in that order, each on Not imported, shows "Choose a column for Term." and "Choose a column for Meaning.", and Import is disabled.
@@ -578,8 +566,6 @@ Extends FR-1, FR-7 and FR-17. The setting "New words per day" counts cards, one 
 - New cards studied from a snoozed deck count toward the target (FR-20). Hard words sessions hold no new cards and are unchanged.
 - **Won't:** any limit on new cards other than the session size, counting words instead of cards, a target per deck or per drill, slowing new cards down when reviews pile up.
 
-**UI:** `docs/design/fr-36.html`
-
 **Acceptance**
 - The Settings row reads "New cards per day" with the help text above, word for word, its info icon shows the card tooltip above, word for word, and a saved 30 still shows 30.
 - After first reviews of 12 cards today, setup shows "New cards today: 12 of 30".
@@ -595,7 +581,7 @@ Extends FR-1, FR-7 and FR-17. The setting "New words per day" counts cards, one 
 Extends FR-2, FR-5 and FR-10. A Learner who wants to leave Voca has no way to do it: their name, email and photo stay stored, and their public decks keep showing their name in Community. A Learner can delete their own account. What identifies them is removed, and what other Learners hold stays theirs.
 
 - Settings ends with a **Danger zone** card holding one row: "Delete account", help "Deletes your decks and signs you out everywhere. This can't be undone.", and a danger button "Delete account".
-- The button opens a confirmation, "Delete your account?", subtitle "This can't be undone." It lists what happens, word for word as in the design, and asks the Learner to type their email. "Delete account" stays disabled until the typed text matches the account's email, ignoring spaces around it and letter case. "Keep account", ✕, Escape or a click outside closes it and changes nothing.
+- The button opens a confirmation, "Delete your account?", subtitle "This can't be undone." It lists what happens: "Your decks and their words are deleted, including the ones you published to Community.", "Copies other learners forked from your decks stay theirs.", "Your name, email and photo are removed from Voca.", "You’re signed out on every device.", "Signing in with this Google account again starts a new, empty account." It then asks the Learner to type their email. "Delete account" stays disabled until the typed text matches the account's email, ignoring spaces around it and letter case. "Keep account", ✕, Escape or a click outside closes it and changes nothing.
 - Deleting is immediate and permanent. There is no grace period and no restore.
 - Every deck the Learner owns is deleted as a single deck delete does (FR-2): it leaves the library and Community, public decks included.
 - The account's name, email, photo and Google link are erased. Study history (review logs) is kept, tied to nothing that identifies the Learner.
@@ -605,8 +591,6 @@ Extends FR-2, FR-5 and FR-10. A Learner who wants to leave Voca has no way to do
 - Forks other Learners made of the deleted Learner's decks keep their words and progress. Their "Forked from" line behaves as it does for any deleted deck.
 - If the delete fails, the modal stays open with "Couldn't delete your account. Nothing was deleted. Try again." and the account is unchanged.
 - **Won't:** a grace period or undo, an export before deleting (the CSV export idea stays separate), deleting someone else's account, an admin delete screen, keeping public decks alive under a "Deleted learner" name.
-
-**UI:** `docs/design/fr-37.html`
 
 **Acceptance**
 - Settings shows the Danger zone card with the label, help and button above, word for word.
@@ -632,8 +616,6 @@ Extends FR-2 and FR-37. Most modals close only with ✕ or Esc, so a Learner who
 - Closing a modal changes no data, and the page underneath keeps its scroll position.
 - **Won't:** swipe-down to close on phones, saving a draft to restore later, a close animation.
 
-**UI:** `docs/design/fr-38.html`
-
 **Acceptance**
 - Each of the 11 modals, unchanged or not a form, closes on a click outside it, and no data changes.
 - A click inside a modal (title, body, footer, the space between fields) never closes it, and neither does a press inside a field released outside the modal.
@@ -655,8 +637,6 @@ Extends FR-11, FR-13 and FR-17. Setup counts new cards per drill, but a session 
 - After the session, the list is titled **Cards in this session** and has one row per card, in the order first asked. Each row shows its direction under the meaning, and "Mark hard" marks the word in that row's drill only (FR-8). The heading no longer lists the drills.
 - Hard words sessions follow the same rules.
 - **Won't:** keeping a word to one direction per session, spacing a word's directions apart, a setting to choose between the two.
-
-**UI:** `docs/design/fr-39.html`
 
 **Acceptance**
 - A deck with 10 words and no cards, 2 drills selected: a size-20 session holds 20 cards, each word once in each drill.
