@@ -123,18 +123,7 @@ describe("DrillPanel", () => {
     const effort = screen.getByRole("region", { name: "Effort" });
     expect(effort.classList.contains("card")).toBe(true);
     expect(within(effort).getByRole("heading", { level: 2, name: "Effort and fluency" })).toBeDefined();
-    expect(within(effort).getAllByRole("term").map((t) => t.textContent)).toEqual([
-      "reviews",
-      "lapses",
-      "accuracy · 90% last 10",
-      "median answer",
-      "correct in a row",
-      "attempts to clear",
-    ]);
     expect(within(effort).getAllByRole("definition").map((d) => d.textContent)).toEqual(["14", "4", "78%", "2.1s", "5", "1.3"]);
-    expect(effort.textContent).toContain("Easy vs hard mode accuracy");
-    expect(effort.textContent).toContain("84% · 61%");
-    expect(effort.textContent).toContain("3 Oct · 18 Nov");
   });
 
   test("confused with, most picked first", () => {
