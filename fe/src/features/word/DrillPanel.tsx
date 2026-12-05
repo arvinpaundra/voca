@@ -201,10 +201,12 @@ export function DrillPanel({
         <ul className="hist-m">
           {newestFirst.map((entry, index) => (
             <li key={index}>
-              <span>
-                {`${dateTime(entry.at, timezone)} · `}
-                <span className={entry.correct ? "ok" : "no"}>{entry.correct ? "Right" : "Wrong"}</span>
-                {` · ${ratingLabel(entry.rating)}`}
+              <span className="hist-m-top">
+                <span>{dateTime(entry.at, timezone)}</span>
+                <span>
+                  <span className={entry.correct ? "ok" : "no"}>{entry.correct ? "Right" : "Wrong"}</span>
+                  {` · ${ratingLabel(entry.rating)}`}
+                </span>
               </span>
               <span className="muted">
                 {`${seconds(entry.latencyMs)} · recall ${percent(entry.predictedRecall)} · next in ${dayCount(entry.intervalDays)}`}

@@ -777,5 +777,8 @@ dl.kpis, dl.kpis dd, .deck-stats-strip dd, .deck-stats-strip dl { margin: 0; }
   .hist-m { display: grid; margin: 0; padding: 0; list-style: none; min-width: 0; }
   .hist-m li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--small); overflow-wrap: anywhere; }
   .hist-m li:first-child { border-top: 0; }
+  .hist-m .hist-m-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .hist-m .ok { color: var(--ok); font-weight: 600; }
+  .hist-m .no { color: #991b1b; font-weight: 600; }
   .hist-m .muted { font-size: var(--tiny); }
 }
