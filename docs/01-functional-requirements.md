@@ -119,8 +119,8 @@ A deck summary shows counts by maturity, a due forecast for the next 7 days, and
 
 ## FR-11 Session size (M)
 
-- Session size is chosen from **7, 10, 15, or 20** words. The last choice is remembered as the default.
-- If fewer words are due than the chosen size, the session is filled with new words (within the daily limit). If the session is still short, the smaller session is served with a notice.
+- Session size is chosen from **7, 10, 15, or 20** cards (FR-39). The last choice is remembered as the default.
+- If fewer cards are due than the chosen size, the session is filled with new cards (FR-36). If the session is still short, the smaller session is served with a notice.
 - A session always holds at least one word. When nothing is due and no new word is left, no session is created and the
   app says so instead (`NothingToStudy`), rather than opening an empty session.
 
@@ -133,11 +133,11 @@ A deck summary shows counts by maturity, a due forecast for the next 7 days, and
 
 ## FR-13 Picked once, retried until correct (M)
 
-- **Picked once:** a word is selected at most once for a session, so the `size` session words are distinct.
-- **Correct answers never return:** once a word is answered correctly, it does not come back in this session.
-- **Wrong answers come back:** a wrong word reappears (about 3 questions later, with freshly shuffled options) until the Learner answers it correctly.
-- **Only the first attempt affects scheduling.** Retries are practice: they are recorded for analytics but do not change the word's due date or memory state.
-- The session completes when every session word has been answered correctly. The Learner can end it early at any time.
+- **Picked once:** a card is selected at most once for a session, so the `size` session cards are distinct. A word can come once per selected drill (FR-39).
+- **Correct answers never return:** once a card is answered correctly, it does not come back in this session.
+- **Wrong answers come back:** a wrong card reappears in the same drill (about 3 questions later, with freshly shuffled options) until the Learner answers it correctly.
+- **Only the first attempt affects scheduling.** Retries are practice: they are recorded for analytics but do not change the card's due date or memory state.
+- The session completes when every session card has been answered correctly. The Learner can end it early at any time.
 - A Learner has **at most one active session**. Starting a new one abandons the previous one.
 - Full design: [05](05-study-sessions.md).
 
@@ -162,7 +162,7 @@ A deck summary shows counts by maturity, a due forecast for the next 7 days, and
 - The reading drills apply only to words that have a reading.
 - Only drills that apply to at least one word in the deck are listed, each with today's due and new counts. The default is the set last used for that deck.
 - **Each (word, drill) is scheduled independently.** The daily new-card target counts each (word, drill) once, on its first review (FR-36).
-- **Mixed sessions:** each question shows its own direction label. A word appears in only one direction per session, so one question never reveals another's answer. Full design: [14](14-drills.md).
+- **Mixed sessions:** each question shows its own direction label. A word can appear once in each selected direction (FR-39). Full design: [14](14-drills.md).
 - **No reading hints:** a question's prompt and its options never show a word's reading as ruby. The reading appears only where it is the prompt (`reading_term`) or the answer (`term_reading`). Once a question is answered, the feedback shows the word's reading.
 
 **Acceptance**
@@ -614,6 +614,29 @@ Extends FR-2 and FR-37. Most modals close only with ✕ or Esc, so a Learner who
 - In the prompt, Keep editing, ✕, Esc and a click outside return to the form with every typed value intact; Discard closes both and nothing is saved.
 - A form edited and then changed back to its opening values closes on an outside click without the prompt.
 - After the word details modal closes from an outside click, the deck page is at the same scroll position.
+
+## FR-39 Session size counts cards (S)
+
+Extends FR-11, FR-13 and FR-17. Setup counts new cards per drill, but a session counts words and asks each word in only one direction. So a Learner who picks two drills on a deck with 10 new words sees "10 new" under each drill, asks for 20, and gets 10. The size should count cards, the unit setup already shows, and a word may come once in each selected direction.
+
+- Session size (7, 10, 15 or 20) counts **cards**: one word in one drill. The choices and the remembered default are unchanged.
+- A session holds a card at most once. A word can come once in each selected drill, and never twice in the same drill except as a retry after a wrong answer (FR-13).
+- Selection is otherwise unchanged: due cards first, most overdue first, and a word due in several selected drills brings each of those cards; new cards fill the rest round-robin across the drills, up to the size (FR-36).
+- The cards are shuffled together, so a word's two directions can come in any order, even one right after the other. Each first attempt counts toward scheduling.
+- The "This session" panel reads "N / 20 cards cleared". The short-session notice reads "Only 12 of the 20 cards you asked for were available today."
+- After the session, the list is titled **Cards in this session** and has one row per card, in the order first asked. Each row shows its direction under the meaning, and "Mark hard" marks the word in that row's drill only (FR-8). The heading no longer lists the drills.
+- Hard words sessions follow the same rules.
+- **Won't:** keeping a word to one direction per session, spacing a word's directions apart, a setting to choose between the two.
+
+**UI:** `docs/design/fr-39.html`
+
+**Acceptance**
+- A deck with 10 words and no cards, 2 drills selected: a size-20 session holds 20 cards, each word once in each drill.
+- No session asks the same word in the same drill twice, except as a retry after a wrong answer.
+- A word due in both selected drills brings both cards, ahead of any new card.
+- A deck with 6 words and no cards, 2 drills selected: a size-20 session holds 12 cards and shows "Only 12 of the 20 cards you asked for were available today."
+- During a size-20 session the panel reads "N / 20 cards cleared", with N counting cards answered correctly.
+- After a session that asked 食べる in Word → Meaning and Meaning → Word, "Cards in this session" lists 食べる twice, each row with its direction; marking one hard leaves the other unmarked.
 
 ## Extra ideas (not in your list)
 
