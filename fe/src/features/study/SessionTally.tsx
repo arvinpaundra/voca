@@ -25,7 +25,7 @@ export function SessionTally({
             / {size}
           </span>
         </span>
-        <span className="l">not implemented: SF</span>
+        <span className="l">cards cleared</span>
       </div>
 
       <div className="tally">

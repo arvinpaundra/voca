@@ -26,14 +26,14 @@ export function SessionWords({
   onToggleHard: (item: SessionWordItem) => void;
 }) {
   return (
-    <Card aria-label="Words in this session">
+    <Card aria-label="Cards in this session">
       <div className="card-head">
-        <h2 className="h2">not implemented: SF</h2>
+        <h2 className="h2">Cards in this session</h2>
       </div>
 
       <ul className="word-list sess" style={{ border: 0 }}>
         {items.map((item) => (
-          <li key={item.wordSlug}>
+          <li key={`${item.wordSlug}:${item.drill}`}>
             <article className="word">
               <span className="w-term" lang={item.lang} dir="auto">
                 <WordText text={item.term} faceLang={item.lang} />
@@ -43,6 +43,7 @@ export function SessionWords({
                 <span className="w-meaning">
                   <WordText text={item.meaning} faceLang={item.lang} />
                 </span>
+                <span className="w-deck">{item.direction}</span>
               </div>
 
               {/* A fixed width keeps the dot aligned whether or not the "Suggested" badge is shown. */}

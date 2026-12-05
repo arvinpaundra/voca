@@ -33,5 +33,5 @@ export const requestedSize = (storage: Storage): number | null => {
 export const shortSessionNotice = (requested: number | null, size: number): string | null => {
   if (requested === null || size >= requested) return null;
 
-  return "not implemented: SF";
+  return `Only ${size} of the ${requested} cards you asked for were available today.`;
 };
