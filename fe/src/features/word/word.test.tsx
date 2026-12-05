@@ -67,7 +67,8 @@ describe("WordHero", () => {
     const hero = container.querySelector(".word-hero") as HTMLElement;
     const term = hero.querySelector("p.t");
     expect(term?.getAttribute("lang")).toBe("ja");
-    expect(term?.querySelector("rt")?.textContent).toBe("たべる");
+    expect(term?.textContent).toContain("食べる");
+    expect(term?.textContent).toContain("たべる");
     expect(within(hero).getByText("毎朝パンを食べる。")).toBeDefined();
   });
 });

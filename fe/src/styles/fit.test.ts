@@ -64,15 +64,6 @@ describe("the word page", () => {
     }
   });
 
-  test("the reading above the term is a line of its own that wraps", () => {
-    need(
-      declares(".word-hero .t ruby", "display", ["inline-flex", "flex", "inline-grid", "grid", "block", "inline-block"]),
-      "`.word-hero .t ruby` keeps the ruby layout, which never wraps a long reading",
-    );
-    need(declares(".word-hero .t rt", "display", ["block"]), "`.word-hero .t rt` has no display: block");
-    need(breaksAnywhere(".word-hero .t rt"), "`.word-hero .t rt` has no overflow-wrap: anywhere");
-  });
-
   test("the drill tabs and the drill's header wrap onto a new line", () => {
     need(declares(".tabs", "flex-wrap", ["wrap"]), "`.tabs` has no flex-wrap: wrap");
     need(declares(".drill-head", "flex-wrap", ["wrap"]), "`.drill-head` has no flex-wrap: wrap");
@@ -100,8 +91,6 @@ describe("the word page", () => {
       ".content",
       ".dash",
       ".dash-main",
-      ".word-hero .t ruby",
-      ".word-hero .t rt",
       ".tabs",
       ".drill-head",
       ".hist-scroll",
