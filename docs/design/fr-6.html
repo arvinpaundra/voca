@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FR-6 Word page stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Shippori+Mincho:wght@500;600&display=swap">
+<style>
+:root{--bg: #f5f5f5;
+  --surface: #ffffff;
+  --sunken: #fafaf9;
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --muted: #78716c;
+  --faint: #a8a29e;
+  --line: #e7e5e4;
+  --line-strong: #d6d3d1;
+  --dark: #1c1917;
+  --dark-2: #292524;
+  --dark-line: #2f2b29;
+  --dark-muted: #a8a29e;
+  --lime: #c1ff72;
+  --lime-hover: #aef55a;
+  --lime-tint: #f3ffe3;
+  --lime-ink: #3f6212;
+  --navy: #002f43;
+  --navy-tint: #e6eef1;
+  --bad: #dc2626;
+  --bad-bg: #fef2f2;
+  --bad-line: #fecaca;
+  --ok: #4d7c0f;
+
+
+  --m-new: #d6d3d1;
+  --m-learning: #c1ff72;
+  --m-mature: #002f43;
+
+  --f-display: "Montserrat", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, sans-serif;
+  --f-term: "Shippori Mincho", serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, monospace;}
+body[data-opt="console"]{--r-xs: 3px; --r-sm: 5px; --r: 8px; --r-lg: 10px; --r-btn: 6px; --r-pill: 999px;
+  --card-bd: 1px solid var(--line); --card-sh: none; --card-pad: 16px;
+  --gap: 16px; --gap-lg: 32px; --stack: 12px;
+  --h1: 20px; --h1-lh: 28px; --h2: 12px; --h2-font: var(--f-body); --h2-w: 600; --h2-case: uppercase; --h2-track: .06em;
+  --body: 14px; --small: 13px; --tiny: 12px;
+  --btn-h: 32px; --btn-h-sm: 28px; --ctl-h: 32px;
+  --primary-bg: var(--navy); --primary-fg: #fff; --primary-hover: #0a3d54;
+  --hero-bg: var(--surface); --hero-fg: var(--ink); --hero-muted: var(--muted); --hero-bd: 1px solid var(--line); --hero-chip: var(--sunken);
+  --num-font: var(--f-mono);}
+*,*::before,*::after{box-sizing: border-box;}
+html,body{margin: 0;}
+body{background: var(--bg); color: var(--ink); font: var(--body)/1.55 var(--f-body); -webkit-font-smoothing: antialiased;}
+h1,h2,h3,p{margin: 0;}
+a{color: inherit;}
+button,input,select,textarea{font: inherit; color: inherit;}
+.i{width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+.muted{color: var(--muted);}
+:focus-visible{outline: 2px solid var(--navy); outline-offset: 2px;}
+.doc-top{position: sticky; top: 0; z-index: 50; background: rgba(245,245,245,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);}
+.doc-top-in{max-width: 1240px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;}
+.doc-brand{font: 600 20px/1 var(--f-body); letter-spacing: -.04em;}
+.doc-brand span{color: var(--muted);}
+.doc-brand small{font: 500 12px var(--f-body); letter-spacing: 0; color: var(--muted); margin-left: 8px;}
+.doc{max-width: 1240px; margin: 0 auto; padding: 32px 16px 120px; display: grid; gap: 56px;}
+.doc-sec{display: grid; gap: 20px; min-width: 0;}
+.doc-sec > header{display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 12px;}
+.doc-sec > header .eyebrow{font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);}
+.doc-sec > header h2{font: 600 24px/1.2 var(--f-display); letter-spacing: -.01em;}
+.doc-sec > header p{color: var(--muted); font-size: 14px; max-width: 760px;}
+.screen{background: var(--bg); border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; min-width: 0;}
+.screen-bar{display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ebebea; border-bottom: 1px solid var(--line-strong); font: 500 12px var(--f-mono); color: var(--muted);}
+.screen-bar i{width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong);}
+.screen-bar span{margin-left: 8px;}
+.screen-body{padding: clamp(16px, 3vw, 32px);}
+.screen-body.flush{padding: 0;}
+.back{display: inline-flex; align-items: center; gap: 6px; font-size: var(--small); color: var(--muted); text-decoration: none; width: max-content;}
+.back:hover{color: var(--ink);}
+.eyebrow{font-size: var(--tiny); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);}
+.h1{font: 600 var(--h1)/var(--h1-lh) var(--f-display); letter-spacing: -.02em; overflow-wrap: anywhere;}
+.sub{color: var(--muted); font-size: var(--small);}
+.h2{font: var(--h2-w) var(--h2)/1.3 var(--h2-font); text-transform: var(--h2-case); letter-spacing: var(--h2-track);}
+body[data-opt="console"] .h2{color: var(--muted);}
+.card{grid-template-columns: minmax(0, 1fr); background: var(--surface); border: var(--card-bd); box-shadow: var(--card-sh); border-radius: var(--r-lg); padding: var(--card-pad); display: grid; gap: var(--stack); align-content: start; min-width: 0;}
+.card-head{display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px;}
+.btn{display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--btn-h); padding: 0 calc(var(--btn-h) * .45); border-radius: var(--r-btn); border: 1px solid transparent; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s;}
+.btn:active{transform: translateY(1px);}
+.btn-sm{height: var(--btn-h-sm); padding: 0 12px; font-size: 13px;}
+.btn-ghost{background: transparent; color: var(--ink-2);}
+.btn-ghost:hover{background: rgba(28,25,23,.06);}
+.btn-danger{background: var(--bad); color: #fff;}
+.btn-danger:hover{background: #b91c1c;}
+.btn[disabled]{opacity: .45; cursor: not-allowed;}
+.btn-icon{width: var(--btn-h-sm); height: var(--btn-h-sm); padding: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); border: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;}
+.btn-icon:hover{background: rgba(28,25,23,.06); color: var(--ink);}
+.btn-busy::before{content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite;}
+@keyframes spin{ to { transform: rotate(360deg); } }
+.field{display: grid; gap: 6px; min-width: 0;}
+.field > label,.field > .lbl{font-size: var(--small); font-weight: 500; color: var(--ink-2);}
+.input{width: 100%; height: var(--ctl-h); padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: #fff; font-size: 14px; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s;}
+.input:hover{border-color: var(--faint);}
+.input:focus{border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,47,67,.12); background: #fff;}
+.avatar{width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--line); color: var(--ink-2); flex-shrink: 0;}
+.avatar.lg{width: 56px; height: 56px; font-size: 20px;}
+.alert{display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-sm); font-size: var(--small);}
+.alert-bad{background: var(--bad-bg); color: #991b1b; border: 1px solid var(--bad-line);}
+.alert-info{background: var(--navy-tint); color: var(--navy);}
+.alert .grow{flex: 1;}
+.alert button{margin-left: auto;}
+@keyframes shimmer{ to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce){.btn-busy::before{animation: none;}}
+.modal-stage{background: rgba(28,25,23,.42); border-radius: 12px; padding: 32px 16px; display: grid; place-items: center;}
+.modal{background: #fff; width: min(480px, 100%); border-radius: var(--r-lg); box-shadow: 0 24px 64px -12px rgba(0,0,0,.35); display: grid; overflow: hidden;}
+.modal-head{display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: var(--card-pad) var(--card-pad) 0;}
+.modal-head h3{font: 600 18px/1.3 var(--f-display);}
+.modal-head p{font-size: var(--small); color: var(--muted); margin-top: 4px;}
+.modal-body{padding: 20px var(--card-pad); display: grid; gap: 16px;}
+.modal-foot{display: flex; justify-content: flex-end; gap: 8px; padding: 14px var(--card-pad); background: var(--sunken); border-top: 1px solid var(--line);}
+.settings{display: grid; gap: var(--gap); max-width: 760px;}
+.auth-card{width: min(380px, 100%); display: grid; gap: 24px;}
+.gbtn{display: flex; align-items: center; justify-content: center; gap: 12px; height: 46px; border-radius: var(--r-btn); border: 1px solid var(--line-strong); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer;}
+.gbtn:hover{background: var(--sunken);}
+.frames{display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); align-items: start;}
+.phone{width: 100%;}
+.phone-row > div{width: min(390px, 100%);}
+.phone .screen-body{padding: 16px;}
+.phone-row{display: flex; flex-wrap: wrap; gap: 20px; align-items: start;}
+.note{font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); padding: 10px 14px;}
+.note b{color: var(--ink);}
+.kit{font: 500 11px var(--f-mono); background: var(--sunken); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink-2);}
+.cap{font: 600 12px var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em;}
+.frames.wide{grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr));}
+.rule{display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); padding-left: 18px; margin: 0;}
+.danger-card{border-color: var(--bad-line);}
+.danger-card .h2{color: var(--bad);}
+.danger-row{display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;}
+.danger-row .lbl b{display: block; font-size: 14px; font-weight: 600;}
+.danger-row .lbl span{font-size: var(--tiny); color: var(--muted);}
+.phone .danger-row .btn{width: 100%; justify-content: center;}
+.losses{margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--small); color: var(--ink-2);}
+.modal .field code{font: 500 12px var(--f-mono); background: var(--sunken); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--ink);}
+.btn-danger[disabled]{opacity: .45; cursor: not-allowed;}
+.phone .modal-stage{padding: 16px 8px;}
+.phone .modal-foot{flex-direction: column-reverse;}
+.phone .modal-foot .btn{width: 100%; justify-content: center;}
+.signin-stage{display: grid; place-items: center; padding: 40px 16px; background: #fff;}
+.signin-stage .auth-card{width: min(380px, 100%);}
+.kpis{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; align-items: start;}
+.kpi{display: grid; gap: 2px; min-width: 0; align-content: start;}
+.kpi .v{font: 600 20px/1.1 var(--f-mono); font-variant-numeric: tabular-nums;}
+.kpi .l{font-size: var(--tiny); color: var(--muted);}
+.kpi .s{font-size: var(--tiny); color: var(--faint);}
+.facts{display: grid; margin: 0; border-top: 1px solid var(--line);}
+.facts > div{display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: var(--small);}
+.facts > div:last-child{border-bottom: 0;}
+.facts dt{color: var(--muted);}
+.facts dd{margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;}
+.facts dd.none{color: var(--faint); font-weight: 500;}
+.strip{display: flex; gap: 3px; height: 6px;}
+.strip span{flex: 1; border-radius: 2px; background: var(--lime);}
+.strip span.no{background: var(--bad);}
+.hist{margin: 0; padding: 0; list-style: none; display: grid;}
+.hist li{display: grid; grid-template-columns: 1.3fr .8fr .8fr .7fr .7fr .7fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--small); align-items: center;}
+.hist li.head{font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 0;}
+.hist .num{text-align: right; font-variant-numeric: tabular-nums;}
+.ok{color: var(--ok); font-weight: 600;}
+.no{color: #991b1b; font-weight: 600;}
+.hrow{display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--small);}
+.hrow:first-child{border-top: 0;}
+.hrow .top{display: flex; justify-content: space-between; gap: 12px;}
+.hrow .sub{color: var(--muted); font-size: var(--tiny);}
+.phone .kpis{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.stack{display: grid; gap: var(--gap);}
+</style>
+</head>
+<body data-opt="console">
+<div class="doc-top"><div class="doc-top-in"><div class="doc-brand">Vo<span>ca</span><small>FR-6 · Word page stats</small></div></div></div>
+<main class="doc">
+<section class="doc-sec">
+  <header>
+    <span class="eyebrow">FR-6 · refinement</span>
+    <h2>Word page: Effort and fluency, History</h2>
+    <p>On a phone, the Effort and fluency numbers sit at different heights, because a label that wraps pushes its number up. “Easy vs hard mode accuracy” shows a puzzling “— · 100%”. The History table breaks each attempt over two misaligned lines under a two-line header. This refinement lines the numbers up, spells out the paired facts, and gives History a layout made for a phone.</p>
+  </header>
+  <div class="note"><b>The rules the screens below follow</b>
+    <ul class="rule">
+      <li>Every number in Effort and fluency sits on the same top line as the others in its row. Labels sit under their numbers and may wrap, without moving any number. There are 3 columns on desktop and 2 on a phone.</li>
+      <li>The accuracy tile keeps one label, “accuracy”, with “100% last 10” as a second, fainter line.</li>
+      <li>The paired lines become four plain facts, one per line: <b>Easy mode accuracy</b>, <b>Hard mode accuracy</b>, <b>First seen</b>, <b>Last reviewed</b>. A mode with no answers reads <b>No answers yet</b>, never “—”.</li>
+      <li>History keeps its table on desktop. On a phone (≤ 640 px), each attempt is one block with two lines: when and the result on top, then time, predicted recall and interval. There is no column header.</li>
+      <li>Nothing is removed: every number shown today is still shown.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <header><span class="eyebrow">Page · word page · phone · 390</span><h2>Effort and fluency, Confused with, History on a phone</h2><p>Built from <span class="kit">Card</span> and the existing <span class="kit">kpi</span> tiles. The fact list is a plain definition list, the same rows as the deck page’s legend. On a phone, each history row is a two-line block.</p></header>
+  <div class="phone-row">
+    <div style="display:grid;gap:8px"><span class="cap">Studied once</span><div class="screen phone"><div class="screen-bar"><i></i><i></i><i></i><span>word</span></div><div class="screen-body"><div class="stack">
+      <section class="card"><div class="card-head"><h2 class="h2">Effort and fluency</h2></div>
+        <div class="kpis">
+          <div class="kpi"><span class="v">1</span><span class="l">reviews</span></div>
+          <div class="kpi"><span class="v">0</span><span class="l">lapses</span></div>
+          <div class="kpi"><span class="v">100%</span><span class="l">accuracy</span><span class="s">100% last 10</span></div>
+          <div class="kpi"><span class="v">2.8s</span><span class="l">median answer</span></div>
+          <div class="kpi"><span class="v">1</span><span class="l">correct in a row</span></div>
+          <div class="kpi"><span class="v">1.0</span><span class="l">attempts to clear</span></div>
+        </div>
+        <dl class="facts">
+          <div><dt>Easy mode accuracy</dt><dd class="none">No answers yet</dd></div>
+          <div><dt>Hard mode accuracy</dt><dd>100%</dd></div>
+          <div><dt>First seen</dt><dd>29 Nov</dd></div>
+          <div><dt>Last reviewed</dt><dd>29 Nov</dd></div>
+        </dl>
+      </section>
+      <section class="card"><div class="card-head"><h2 class="h2">Confused with</h2></div><p class="muted" style="font-size:14px">Nothing mixed up with this word yet.</p></section>
+      <section class="card"><div class="card-head"><h2 class="h2">History</h2><span class="muted" style="font-size:12px">last 50 first attempts</span></div>
+        <div class="strip"><span></span></div>
+        <div>
+          <div class="hrow"><div class="top"><span>29 Nov 14:08</span><span><span class="ok">Right</span> · Good</span></div><div class="sub">2.8s · recall — · next in 2d</div></div>
+        </div>
+      </section>
+    </div></div></div></div>
+
+    <div style="display:grid;gap:8px"><span class="cap">Several attempts</span><div class="screen phone"><div class="screen-bar"><i></i><i></i><i></i><span>word</span></div><div class="screen-body"><div class="stack">
+      <section class="card"><div class="card-head"><h2 class="h2">Effort and fluency</h2></div>
+        <div class="kpis">
+          <div class="kpi"><span class="v">14</span><span class="l">reviews</span></div>
+          <div class="kpi"><span class="v">4</span><span class="l">lapses</span></div>
+          <div class="kpi"><span class="v">78%</span><span class="l">accuracy</span><span class="s">90% last 10</span></div>
+          <div class="kpi"><span class="v">2.1s</span><span class="l">median answer</span></div>
+          <div class="kpi"><span class="v">5</span><span class="l">correct in a row</span></div>
+          <div class="kpi"><span class="v">1.3</span><span class="l">attempts to clear</span></div>
+        </div>
+        <dl class="facts">
+          <div><dt>Easy mode accuracy</dt><dd>84%</dd></div>
+          <div><dt>Hard mode accuracy</dt><dd>61%</dd></div>
+          <div><dt>First seen</dt><dd>3 Oct</dd></div>
+          <div><dt>Last reviewed</dt><dd>18 Nov</dd></div>
+        </dl>
+      </section>
+      <section class="card"><div class="card-head"><h2 class="h2">History</h2><span class="muted" style="font-size:12px">last 50 first attempts</span></div>
+        <div class="strip"><span></span><span></span><span class="no"></span><span></span><span></span></div>
+        <div>
+          <div class="hrow"><div class="top"><span>18 Nov 09:12</span><span><span class="ok">Right</span> · Good</span></div><div class="sub">1.9s · recall 88% · next in 12d</div></div>
+          <div class="hrow"><div class="top"><span>6 Nov 20:41</span><span><span class="ok">Right</span> · Hard</span></div><div class="sub">6.4s · recall 71% · next in 5d</div></div>
+          <div class="hrow"><div class="top"><span>2 Nov 08:03</span><span><span class="no">Wrong</span> · Again</span></div><div class="sub">3.2s · recall 64% · next in 1d</div></div>
+        </div>
+      </section>
+    </div></div></div></div>
+  </div>
+  <div class="note"><b>Interactions.</b> None new. “recall” is the recall Voca predicted at the moment of that attempt, and “—” means there was no prediction yet (the first attempt). “next in 2d” is the interval that attempt set. A history row is not tappable.</div>
+</section>
+
+<section class="doc-sec">
+  <header><span class="eyebrow">Page · word page · desktop · 1280</span><h2>Effort and fluency and History on desktop</h2><p>The table and the tiles stay as they are. Only the paired lines become the four facts, and the numbers align at the top.</p></header>
+  <div class="frames wide">
+    <section class="card"><div class="card-head"><h2 class="h2">Effort and fluency</h2></div>
+      <div class="kpis">
+        <div class="kpi"><span class="v">14</span><span class="l">reviews</span></div>
+        <div class="kpi"><span class="v">4</span><span class="l">lapses</span></div>
+        <div class="kpi"><span class="v">78%</span><span class="l">accuracy</span><span class="s">90% last 10</span></div>
+        <div class="kpi"><span class="v">2.1s</span><span class="l">median answer</span></div>
+        <div class="kpi"><span class="v">5</span><span class="l">correct in a row</span></div>
+        <div class="kpi"><span class="v">1.3</span><span class="l">attempts to clear</span></div>
+      </div>
+      <dl class="facts">
+        <div><dt>Easy mode accuracy</dt><dd>84%</dd></div>
+        <div><dt>Hard mode accuracy</dt><dd>61%</dd></div>
+        <div><dt>First seen</dt><dd>3 Oct</dd></div>
+        <div><dt>Last reviewed</dt><dd>18 Nov</dd></div>
+      </dl>
+    </section>
+    <section class="card"><div class="card-head"><h2 class="h2">History</h2><span class="muted" style="font-size:12px">last 50 first attempts</span></div>
+      <div class="strip"><span></span><span></span><span class="no"></span><span></span><span></span></div>
+      <ul class="hist">
+        <li class="head"><span>Date</span><span>Result</span><span>Rating</span><span class="num">Time</span><span class="num">Recall</span><span class="num">Interval</span></li>
+        <li><span>18 Nov 09:12</span><span class="ok">Right</span><span>Good</span><span class="num">1.9s</span><span class="num">88%</span><span class="num">12d</span></li>
+        <li><span>6 Nov 20:41</span><span class="ok">Right</span><span>Hard</span><span class="num">6.4s</span><span class="num">71%</span><span class="num">5d</span></li>
+        <li><span>2 Nov 08:03</span><span class="no">Wrong</span><span>Again</span><span class="num">3.2s</span><span class="num">64%</span><span class="num">1d</span></li>
+      </ul>
+    </section>
+  </div>
+</section>
+</main>
+</body>
+</html>

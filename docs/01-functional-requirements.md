@@ -85,6 +85,18 @@ The word detail page shows the metrics defined in [10](10-analytics.md):
 
 A deck summary shows counts by maturity, a due forecast for the next 7 days, and true retention.
 
+Layout on the word page:
+- In Effort and fluency, every number in a row starts on the same line; labels sit under their numbers and wrap without moving any number. Three columns on desktop, two on a phone. Accuracy keeps the label "accuracy" with "N% last 10" as a second, fainter line.
+- The paired lines become four facts, one per line: Easy mode accuracy, Hard mode accuracy, First seen, Last reviewed. A mode with no answers reads "No answers yet", never "—".
+- History stays a table on desktop. At 640 px and narrower, each attempt is one block: the date and time with "Right · Good" (or "Wrong · Again") on the first line, and "2.8s · recall 88% · next in 12d" on the second; no column header. A first attempt with no prediction reads "recall —".
+
+**UI:** `docs/design/fr-6.html`
+
+**Acceptance**
+- At 390 px, in WebKit and Chromium, the six Effort and fluency numbers in each row share the same top edge, including when a label wraps to two lines.
+- Easy and hard mode accuracy show as two separate lines; a mode with no answers reads "No answers yet".
+- At 390 px, each history attempt shows on exactly two lines with its date, result, rating, time, predicted recall and interval, there is no column header, and the page has no horizontal scroll. At 1280 px, History is the six-column table.
+
 ## FR-7 Notification panel (M)
 
 - A bell in the header opens a panel listing:
@@ -201,15 +213,20 @@ The signed-in home at `/app`, top to bottom:
 - **Activity:** the heatmap (FR-18).
 - **Progress:** cards by maturity (new, learning, mature), true retention and calibration over 30 days, reviews per day over 30 days, and the due forecast for the next 7 study days.
 - **My decks:** each deck with its languages, word count and due count.
-- **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all. The hint only informs: it has no button and no dismiss. It goes away once no deck qualifies.
+- **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all: "2 decks have a lot of words due:", one line per deck ("DAY 7 N3 · 112 words due"), largest due count first, then "You can snooze a deck from its page." on its own line. At most 5 decks are listed; when more qualify, the lead line counts them all ("8 decks have a lot of words due:") and a last line "and 3 more decks" ("and 1 more deck") links to My decks. Each deck title links to its deck page, where it can be snoozed. The hint is one column of text at every width, and a long deck title wraps inside it. It has no button and no dismiss. It goes away once no deck qualifies.
+
+**UI:** `docs/design/fr-19.html`
 - **Won't:** tags, weekly chart, "words mastered", "best deck". They need definitions the data model does not have.
 
 **Acceptance**
 - With a remembered session size of 20, a deck with 61 due words shows the hint and a deck with 60 shows none. With a size of 7, the threshold is 30, not 21.
 - The count is every due word in the deck, overdue or not.
 - A snoozed deck never appears in the hint, whatever its due count.
-- When two or more decks qualify, exactly one hint is shown, and it lists each of them with its due count.
-- The hint has no action or dismiss control, and it is gone on the next load once no deck qualifies.
+- When two or more decks qualify, exactly one hint is shown, and it lists each of them with its due count, one deck per line, largest due count first; ties keep the order of My decks.
+- At 390 px and 320 px wide, every line of the hint starts at the same left edge (no text sits beside other text), and a 60-character deck title shows in full.
+- The hint has no button or dismiss control, and it is gone on the next load once no deck qualifies.
+- Each listed deck title opens that deck's page.
+- With 8 qualifying decks, the hint reads "8 decks have a lot of words due:", lists the 5 with the most due words, and ends the list with "and 3 more decks", which opens My decks. With 6, it reads "and 1 more deck". With 5 or fewer, there is no such line.
 
 ## FR-20 Deck snooze (S)
 
@@ -337,10 +354,18 @@ Extends FR-2 and FR-6. The word modal shows five metrics for each of up to four 
 
 - Each direction's metrics sit in their own foldable section. Folded, it shows the direction label and its recall now; unfolded, every metric as today.
 - All directions start folded.
+- A thin divider separates the word's content (term, reading, meaning, example, notes) from its stats. Below it, the directions sit under a "Word stats" heading in one bordered list. Each folded row shows the label, its stage badge (New, Learning or Mature, as on the word page), a bar filled to the recall-now percentage, the percentage and a chevron, and the whole row opens or folds it. Several rows can be open at once.
+- A direction not studied yet shows an empty bar and "—"; opened, it reads "Not studied yet. It shows here after its first review."
+- While the metrics load, the list shows placeholder rows; if they fail, "The word's metrics could not be loaded." under the heading.
 - **Won't:** change the metrics themselves, or the word page.
+
+**UI:** `docs/design/fr-27.html`
 
 **Acceptance**
 - Opening the word modal shows every direction folded, each with its label and recall-now percentage.
+- On the Learner's own deck, a divider and the "Word stats" heading sit between the word's content and its directions; a Community preview shows neither.
+- Each folded row shows its stage badge and a bar whose filled share equals its recall now (82% fills 82%), and the whole row is one control that reports whether it is open.
+- A direction with no recall now shows "—" and an empty bar, and unfolds to "Not studied yet. It shows here after its first review."
 - Unfolding a direction shows its recall now, stability, lapses, reviews and accuracy; folding hides them again.
 - The word page shows every FR-6 metric unchanged.
 
@@ -442,10 +467,13 @@ Extends FR-2, FR-6, FR-19 and FR-31. A long term, example, note or drill label m
 - On every screen, content wraps inside the screen width, at every width. The page never scrolls horizontally, and nothing is clipped at the edge.
 - This includes the word page and the word modal (term with its reading, meaning, example, notes, and each drill's section, also one that shows "Not studied yet"), and the dashboard (the Today counts, and each deck's drill label in the Today and My decks lists).
 - The header stays fully visible and inside the screen.
+- This holds in the browsers Learners use on phones: Safari and Chrome on iPhone (both WebKit) as well as Chrome on Android. A fix checked only in Chrome is not done: the word page still overflowed on an iPhone after FR-32 shipped, because a long term shown with its reading does not wrap there.
 - **Won't:** truncating content with "…", hiding it, or scrolling a row sideways as a workaround.
 
 **Acceptance**
 - At the phone breakpoint (640 px, FR-31) and at every narrower width down to 320 px, and also just above it at 641 px, a word whose term is 30 characters with a reading, and whose example and notes are 300 characters each, shows all of its text and the whole header. The page has no horizontal scroll. This holds on the word page, in the deck page's modal, and in a drill that has no card yet.
+- The same checks pass in WebKit (the engine of every iPhone browser) as well as Chromium.
+- At 390 px in WebKit, the word page of the term "〜てもかまわない・〜てもかまいません" with the same text as its reading, and a 300-character example mixing Japanese and Indonesian, wraps the term over several lines, keeps the reading above it, and has a page width of exactly 390 px.
 - At the same widths, the dashboard of a Learner with a deck whose drill label reads "Pinyin → Hanzi 1 · Meaning → Hanzi 2 · Hanzi → Meaning 1" shows all four Today counts (due, new, hard, overdue) and each full label. The page has no horizontal scroll.
 
 ## FR-33 Link previews when sharing (S)
