@@ -120,6 +120,25 @@ export const pickNew = (input: {
   return picks
 }
 
+/**
+ * The cards of a deck session, up to `size`: every due card of the selected drills, most overdue first, then new cards
+ * round-robin across the drills. A word can come once in each drill.
+ */
+export const pickCards = (_input: {
+  readonly words: ReadonlyArray<StudyWord>
+  readonly dueAt: ReadonlyMap<string, number>
+  readonly drills: ReadonlyArray<Drill>
+  readonly dueBefore: number
+  readonly size: number
+}): Effect.Effect<Array<Pick>> => Effect.die("not implemented: SB")
+
+/** The cards of a Hard Words session, up to `size`: every hard card, due ones first, most overdue first. */
+export const pickHardCards = <T extends { readonly wordId: bigint; readonly drill: Drill; readonly due: number }>(_input: {
+  readonly cards: ReadonlyArray<T>
+  readonly dueBefore: number
+  readonly size: number
+}): Effect.Effect<Array<T>> => Effect.die("not implemented: SB")
+
 /** Hard distractors are drawn from this many of the most similar candidates. */
 const SIMILAR_POOL = 6
 

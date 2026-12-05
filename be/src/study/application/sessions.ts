@@ -9,7 +9,7 @@ import {
   SessionNotFound
 } from "../domain/errors.ts"
 import { questionOf } from "../domain/questions.ts"
-import { cardKey, pickDue, pickHard, pickNew, pickOptions } from "../domain/selection.ts"
+import { pickCards, pickHardCards, pickOptions } from "../domain/selection.ts"
 import { studyDay } from "../domain/studyDay.ts"
 import { appliesTo, type StudyWord } from "../domain/words.ts"
 import { Transaction } from "../../shared/transaction.ts"
@@ -66,17 +66,10 @@ export const startSession = (
 
         const dueAt = dueIndexOf(yield* repo.deckCards(learnerId, deck.id))
         const dueBefore = DateTime.toEpochMillis(day.end)
-        const due = pickDue({ words, dueAt, drills: request.drills, dueBefore, size: request.size })
-        const fresh = pickNew({
-          words,
-          hasCard: (wordId, drill) => dueAt.has(cardKey(wordId, drill)),
-          drills: request.drills,
-          taken: new Set(due.map(({ pick }) => pick.word.id)),
-          limit: request.size - due.length
-        })
+        const cards = yield* pickCards({ words, dueAt, drills: request.drills, dueBefore, size: request.size })
 
         // Shuffled, so the due words don't always come first on the screen.
-        const picks = yield* Random.shuffle([...due.map(({ pick }) => pick), ...fresh])
+        const picks = yield* Random.shuffle(cards)
 
         // Failing here rolls the transaction back, so an active session the Learner had is left alone.
         if (picks.length === 0) {
@@ -170,7 +163,7 @@ export const startHardSession = (
           return yield* Effect.fail(new DrillNotAvailableError())
         }
 
-        const picks = pickHard({
+        const picks = yield* pickHardCards({
           cards: cards.map((card) => ({ ...card, due: DateTime.toEpochMillis(card.due) })),
           dueBefore: DateTime.toEpochMillis(day.end),
           size: request.size

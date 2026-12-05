@@ -336,7 +336,7 @@ describe("POST /sessions", () => {
       })
     ))
 
-  test("a mixed session asks each word in one drill only, with that drill's prompt and options", () =>
+  test("a mixed session asks each question in its own drill, with that drill's prompt and options", () =>
     rt.runPromise(
       Effect.gen(function* () {
         const { id, token } = yield* signedIn("ABCDEFGH")
@@ -350,7 +350,6 @@ describe("POST /sessions", () => {
         const session = yield* start(token, deck.deckSlug, { drills: ["term_meaning", "reading_term"] })
 
         expect(session.questions).toHaveLength(7)
-        expect(new Set(slugsOf(session.questions)).size).toBe(7)
         expect(new Set(session.questions.map((question) => question.drill))).toEqual(
           new Set(["term_meaning", "reading_term"])
         )
