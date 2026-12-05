@@ -74,14 +74,14 @@ Mode   [Easy] [Hard]
 
 - The list comes from `GET /decks/:deckSlug/drills`. It contains only drills that apply to at least one word, each with today's due and new counts. A deck where no word has a reading only shows the two meaning drills.
 - **Mixed sessions:** the Learner picks any non-empty subset of the listed drills. Each question carries its own drill, and the study screen shows the direction label (for example "Hiragana → Word") above every prompt, because the kind of question can change from one item to the next.
-- **A word appears in only one drill per session.** If 食べる → "to eat" is asked first, a later たべる → 食べる question would already have its answer revealed. This keeps FR-13's "picked once" rule per word, not per card.
+- **A word can appear once in each selected drill (FR-39).** The session size counts cards, the unit setup shows. FR-13's "picked once" rule is per card: the same word in the same drill only comes back as a retry. The cards are shuffled together, so a word's two directions can come in any order, back to back included (ADR 75).
 - **Selection** (given the selected drills D):
-  1. **Due:** cards with `drill ∈ D` and `due < studyDay.end`. When a word has several due cards, keep only its most overdue one (`DISTINCT ON (word_id) … ORDER BY word_id, due`). Then take the most overdue words first, up to `size`.
-  2. **New:** fill the rest round-robin across D, taking the oldest applicable word that has no card in that drill and isn't already in the session. The daily new-card target does not limit it (FR-36).
+  1. **Due:** cards with `drill ∈ D` and `due < studyDay.end`, every one of them: a word due in several drills brings each card. Most overdue first, up to `size`.
+  2. **New:** fill the rest round-robin across D, taking the oldest applicable word that has no card in that drill and isn't already in the session in that drill. The daily new-card target does not limit it (FR-36).
   3. **Shuffle** the result, so directions are interleaved.
 - **A retry keeps its question's drill.**
 - The last selected set is remembered per deck in `localStorage` (`voca.drills.<deckSlug>`), as a per-device preference.
-- **Hard-words scope:** the Learner also picks a set of drills. All 4 drill IDs are the same in every language, so a hard-words session can mix decks. Each prompt still uses its own deck's labels and pool.
+- **Hard-words scope:** the Learner also picks a set of drills. All 4 drill IDs are the same in every language, so a hard-words session can mix decks. Each prompt still uses its own deck's labels and pool. Every hard card of the chosen drills is a candidate, so a word hard in two drills can come in both; due cards first, most overdue first, then the rest by due.
 
 ## Questions & distractors per drill
 

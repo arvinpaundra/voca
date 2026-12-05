@@ -1,19 +1,19 @@
 # 05 — Study Sessions, Retry-Until-Correct, Hard Mode & Sound
 
 ## Vocabulary
-- **Session word:** one of the `size` distinct Words chosen for a session.
-- **Question (attempt):** one showing of a session word, with 4 Options. Attempt 1 is the first showing, and attempts 2 and later are **retries**.
-- A session word is **cleared** once one of its attempts is answered correctly.
-- A Session is **completed** once every session word is cleared.
+- **Session card:** one of the `size` distinct Cards (a Word in one Drill) chosen for a session. A Word can bring one card per selected drill (FR-39).
+- **Question (attempt):** one showing of a session card, with 4 Options. Attempt 1 is the first showing, and attempts 2 and later are **retries**.
+- A session card is **cleared** once one of its attempts is answered correctly.
+- A Session is **completed** once every session card is cleared.
 
 ## FR-13 (revised): picked once, retried until correct
 
-1. **Picked once:** a Word is selected at most once per session. The `size` session words are distinct.
-2. **Cleared words never return:** once a word is answered correctly, no more questions are created for it in this session.
-3. **Wrong words return until correct:** each wrong answer creates the next attempt for that word, with freshly picked and freshly shuffled options. The client shows it **3 questions later**, or next if fewer than 3 remain. The gap keeps the answer from still sitting in working memory.
-4. **One pending at a time:** a word never has two unanswered attempts. The database enforces this with a partial unique index.
+1. **Picked once:** a Card is selected at most once per session. The `size` session cards are distinct; a Word can come once in each selected drill (FR-39).
+2. **Cleared cards never return:** once a card is answered correctly, no more questions are created for it in this session.
+3. **Wrong cards return until correct:** each wrong answer creates the next attempt for that card (same word, same drill), with freshly picked and freshly shuffled options. The client shows it **3 questions later**, or next if fewer than 3 remain. The gap keeps the answer from still sitting in working memory.
+4. **One pending at a time:** a card never has two unanswered attempts. The database enforces this with a partial unique index.
 
-**Termination:** after every wrong answer the client reveals the correct meaning, and there are only 4 options, so a learner always gets there eventually. There is no attempt cap. The Learner can **end the session** at any time; uncleared words have already been rescheduled by their first attempt.
+**Termination:** after every wrong answer the client reveals the correct meaning, and there are only 4 options, so a learner always gets there eventually. There is no attempt cap. The Learner can **end the session** at any time; uncleared cards have already been rescheduled by their first attempt.
 
 ## Scheduling: only the first attempt counts
 
@@ -34,9 +34,9 @@ Reasoning:
 POST /sessions {scope, drills: DrillId[1..4], size, mode}
   ├─ 1. abandon the Learner's active Session (if any)
   ├─ 2. due  = Cards in scope with c.drill ∈ drills, due < studyDay.end;
-  │            one card per word (its most overdue), most overdue words first, LIMIT size
+  │            every due card (a word due in two drills brings both), most overdue first, LIMIT size
   ├─ 3. new  = if |due| < size: round-robin over drills, words where applies(drill), no card in that
-  │            drill, not already picked (anti-join, see 06); LIMIT min(size−|due|, newLeftToday)
+  │            drill (anti-join, see 06); LIMIT size−|due| (FR-36, FR-39)
   ├─ 4. order = shuffle(due ++ new)                     (seeded Random → directions interleave)
   ├─ 5. for each (word, drill): attempt 1, prompt = word[drill.prompt],
   │        options = word + pickDistractors(word, pool(deck, drill), drill, mode), shown as word[drill.answer]

@@ -172,9 +172,9 @@ CREATE TABLE session_questions (
 );
 -- race: two answers creating retries concurrently
 CREATE UNIQUE INDEX ON session_questions (session_id, position);
-CREATE UNIQUE INDEX ON session_questions (session_id, word_id, attempt);
--- race: double submit producing two pending retries for one word (FR-13)
-CREATE UNIQUE INDEX one_pending_per_word ON session_questions (session_id, word_id) WHERE answered_at IS NULL;
+CREATE UNIQUE INDEX ON session_questions (session_id, word_id, drill, attempt);
+-- race: double submit producing two pending retries for one card (FR-13); a word can be in a session once per drill (FR-39)
+CREATE UNIQUE INDEX one_pending_per_card ON session_questions (session_id, word_id, drill) WHERE answered_at IS NULL;
 CREATE INDEX ON session_questions (word_id) WHERE correct = false;   -- "confused with"
 
 -- Scheduling log: one row per word per session (the first attempt). Append-only: no deleted_at.
@@ -200,7 +200,7 @@ CREATE TABLE reviews (
   scheduled_days    integer NOT NULL
 );
 -- race: double submit of attempt 1 scheduling the card twice
-CREATE UNIQUE INDEX ON reviews (session_id, word_id);
+CREATE UNIQUE INDEX ON reviews (session_id, word_id, drill);   -- one first attempt per card and session (FR-39)
 CREATE INDEX ON reviews (word_id, drill, reviewed_at);
 CREATE INDEX ON reviews (learner_id, reviewed_at);     -- activity heatmap, deck stats
 
