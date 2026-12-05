@@ -5,16 +5,15 @@ export function WordHero({ word, termLang, meaningLang }: { word: Word; termLang
   return (
     <div className="word-hero">
       <p className="t" lang={termLang} dir="auto">
-        {word.reading === null ? (
-          <WordText text={word.term} faceLang={termLang} />
-        ) : (
-          <ruby>
-            <WordText text={word.term} faceLang={termLang} />
-            <rt lang={readingLang(termLang)}>
-              <WordText text={word.reading} faceLang={termLang} />
-            </rt>
-          </ruby>
+        {word.reading !== null && (
+          <span className="reading" lang={readingLang(termLang)}>
+            <WordText text={word.reading} faceLang={termLang} />
+          </span>
         )}
+
+        <span className="term">
+          <WordText text={word.term} faceLang={termLang} />
+        </span>
       </p>
 
       <span className="m" lang={meaningLang} dir="auto">

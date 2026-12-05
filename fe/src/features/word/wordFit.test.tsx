@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { render, screen } from "@testing-library/react";
-import type { Word } from "@voca/contract";
+import { readingLang, type Word } from "@voca/contract";
 import { WordDetailsModal } from "../deck/WordDetailsModal";
 import { WordHero } from "./WordHero";
 
@@ -26,7 +26,7 @@ const breaksAnywhere = (selector: string) =>
   declares(selector, "overflow-wrap", ["anywhere", "break-word"]) || declares(selector, "word-break", ["break-word", "break-all"]);
 
 const need = (ok: boolean, what: string) => {
-  if (!ok) throw new Error(`not implemented: FIT: ${what}`);
+  if (!ok) throw new Error(`not implemented: FIT2: ${what}`);
 };
 
 describe("the word page header", () => {
@@ -53,12 +53,35 @@ describe("the word page header", () => {
     render(<WordHero word={word} termLang="ja" meaningLang="en" />);
 
     expect(screen.getByText(word.example!)).toBeDefined();
-    expect(document.querySelector(".word-hero .t")?.textContent).toBe(word.term + word.reading);
+    expect(document.querySelector(".word-hero .t")?.textContent).toContain(word.term);
+    expect(document.querySelector(".word-hero .t")?.textContent).toContain(word.reading!);
 
     for (const selector of [".word-hero", ".word-hero .t", ".word-hero .m"]) {
       expect(declares(selector, "text-overflow", ["ellipsis"])).toBe(false);
       expect(declares(selector, "overflow", ["hidden"])).toBe(false);
     }
+  });
+
+  test("the reading is a line of its own above the term, not ruby, which WebKit never wraps", () => {
+    const word = {
+      slug: "WRD000000001",
+      term: "〜てもかまわない・〜てもかまいません",
+      reading: "〜てもかまわない・〜てもかまいません",
+      meaning: "boleh",
+      example: null,
+      notes: null,
+      createdAt: "2026-10-01T00:00:00.000Z",
+    } as unknown as Word;
+
+    const { container } = render(<WordHero word={word} termLang="ja" meaningLang="id" />);
+
+    need(container.querySelector(".word-hero ruby, .word-hero rt") === null, "`WordHero` still renders the reading as <ruby>");
+
+    const lines = [...(container.querySelector(".word-hero .t")?.children ?? [])];
+
+    need(lines.length === 2, `\`.word-hero .t\` has ${lines.length} children, not the reading and the term`);
+    need(lines[0]?.textContent === word.reading, "the reading is not the first line of `.word-hero .t`");
+    need(lines[0]?.getAttribute("lang") === readingLang("ja"), "the reading line has no lang of its own");
   });
 });
 

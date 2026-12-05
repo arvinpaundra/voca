@@ -152,7 +152,9 @@ describe("a reading is tagged with its own script", () => {
   ])("the word page hero of a %s deck tags its reading %s", (termLang, lang) => {
     render(<WordHero word={word("学习", "xuéxí")} termLang={termLang} meaningLang="en" />);
 
-    expect(document.querySelector(".word-hero rt")?.getAttribute("lang")).toBe(lang);
+    const found = document.querySelector(".word-hero .t > :first-child")?.getAttribute("lang");
+
+    if (found !== lang) throw new Error(`not implemented: FIT2: the reading line is tagged ${found}, not ${lang}`);
   });
 
   test.each([
@@ -167,6 +169,6 @@ describe("a reading is tagged with its own script", () => {
   test("a word without a reading renders no ruby at all", () => {
     render(<WordHero word={word("ありがとう", null)} termLang="ja" meaningLang="en" />);
 
-    expect(document.querySelector(".word-hero rt")).toBeNull();
+    expect(document.querySelector(".word-hero .t")?.textContent).toBe("ありがとう");
   });
 });

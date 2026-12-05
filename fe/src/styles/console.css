@@ -586,8 +586,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   overflow-wrap: anywhere;
 }
 .word-hero .t { font: 600 40px/1.25 var(--f-term); }
-.word-hero .t ruby { display: inline-flex; flex-direction: column-reverse; max-width: 100%; }
-.word-hero .t rt { display: block; overflow-wrap: anywhere; font: 500 .3em var(--f-body); color: var(--muted); letter-spacing: .06em; }
+.word-hero .t .reading { display: block; overflow-wrap: anywhere; font: 500 .3em var(--f-body); color: var(--muted); letter-spacing: .06em; }
+.word-hero .t .term { display: block; overflow-wrap: anywhere; }
 .word-hero .m { font-size: 16px; color: var(--ink-2); }
 .drill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .drill-head .grow { flex: 1; }
