@@ -25,7 +25,7 @@ export function SessionTally({
             / {size}
           </span>
         </span>
-        <span className="l">words cleared</span>
+        <span className="l">not implemented: SF</span>
       </div>
 
       <div className="tally">

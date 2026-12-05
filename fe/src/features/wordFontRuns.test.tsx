@@ -200,6 +200,7 @@ describe.each([...PAIRS])("a $name word with Handwriting chosen", (pair) => {
           {
             wordSlug: pair.word.slug,
             drill: "term_meaning",
+            direction: "Word → Meaning",
             term: pair.word.term,
             meaning: pair.word.meaning,
             lang: pair.termLang,
@@ -208,7 +209,6 @@ describe.each([...PAIRS])("a $name word with Handwriting chosen", (pair) => {
             hard: false,
           },
         ]}
-        drillLabel="Word → Meaning"
         onToggleHard={() => {}}
       />,
     );

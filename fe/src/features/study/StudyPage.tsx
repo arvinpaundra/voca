@@ -4,7 +4,6 @@ import { Result } from "effect";
 import {
   DRILLS,
   MAX_LATENCY_MS,
-  drillLabel,
   readingLang,
   type AnswerResult,
   type Question,
@@ -33,6 +32,7 @@ import { QuestionPrompt } from "./QuestionPrompt";
 import { requestedSize, shortSessionNotice } from "./shortSession";
 import { SessionNotice } from "./SessionNotice";
 import { SessionWords, type SessionWordItem } from "./SessionWords";
+import { toggledHard, withCard } from "./sessionCards";
 import { SfxToggle } from "./SfxToggle";
 import { sfx, unlock } from "./sfx";
 
@@ -59,6 +59,7 @@ const wordItem = (question: Question, termLang: string, result: AnswerResult): S
   return {
     wordSlug: question.wordSlug,
     drill: question.drill,
+    direction: question.drillLabel,
     term: promptIsTerm ? question.prompt.text : correctText,
     meaning: promptIsTerm ? correctText : question.prompt.text,
     lang: termLang,
@@ -68,10 +69,6 @@ const wordItem = (question: Question, termLang: string, result: AnswerResult): S
     hard: isHardStudy()
   };
 };
-
-// One row per word: the first attempt stands.
-const withWord = (items: readonly SessionWordItem[], item: SessionWordItem): readonly SessionWordItem[] =>
-  items.some((existing) => existing.wordSlug === item.wordSlug) ? items : [...items, item];
 
 // A write refreshes the whole cache, so the live session refetches after every answer. Once a session is open,
 // the flow keeps it: a refetch that finds nothing running (the answer just finished the session) must not
@@ -196,7 +193,7 @@ function StudyFlow({ studySession }: { studySession: Session }) {
       if (result.success.correct) setCleared((count) => count + 1);
       if (question.attempt === 1) {
         setFirstAttempts((previous) => [...previous, result.success.correct]);
-        setWords((previous) => withWord(previous, wordItem(question, studySession.termLang, result.success)));
+        setWords((previous) => withCard(previous, wordItem(question, studySession.termLang, result.success)));
       }
       return;
     }
@@ -249,9 +246,7 @@ function StudyFlow({ studySession }: { studySession: Session }) {
     refreshOnSuccess(result);
 
     if (Result.isSuccess(result)) {
-      setWords((previous) =>
-        previous.map((word) => (word.wordSlug === item.wordSlug ? { ...word, hard: !item.hard } : word))
-      );
+      setWords((previous) => toggledHard(previous, item));
       return;
     }
 
@@ -281,7 +276,6 @@ function StudyFlow({ studySession }: { studySession: Session }) {
         {words.length > 0 && (
           <SessionWords
             items={words}
-            drillLabel={[...new Set(words.map((word) => drillLabel(studySession.termLang, word.drill)))].join(" · ")}
             onToggleHard={(item) => void toggleHard(item)}
           />
         )}

@@ -4,7 +4,7 @@ import { answerLang, promptLang } from "./scriptLang";
 import { rememberRequestedSize, requestedSize, shortSessionNotice } from "./shortSession";
 
 // A reading is written in its own script: pinyin and jyutping are Latin, hiragana is Japanese.
-// A session holds the words it found, which can be fewer than the Learner asked for (FR-11).
+// A session holds the cards it found, which can be fewer than the Learner asked for (FR-11).
 
 const storage = (): Storage => {
   const values = new Map<string, string>();
@@ -66,8 +66,8 @@ test("an empty or unreadable store means no request is known", () => {
 });
 
 test.each([
-  [7, 3, "Only 3 of the 7 words you asked for were available today."],
-  [20, 1, "Only 1 of the 20 words you asked for were available today."],
+  [7, 3, "Only 3 of the 7 cards you asked for were available today."],
+  [20, 1, "Only 1 of the 20 cards you asked for were available today."],
 ])("a session of %p that found %p says so", (requested, size, notice) => {
   expect(shortSessionNotice(requested, size)).toBe(notice);
 });

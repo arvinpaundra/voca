@@ -90,7 +90,7 @@ describe("Verdict", () => {
 });
 
 describe("SessionTally", () => {
-  test("the This session card: words cleared and the right, wrong, accuracy tally", () => {
+  test("the This session card: cards cleared and the right, wrong, accuracy tally", () => {
     render(<SessionTally cleared={8} size={20} right={7} wrong={2} />);
 
     const card = screen.getByRole("complementary", { name: "This session" });
@@ -98,7 +98,7 @@ describe("SessionTally", () => {
     expect(within(card).getByRole("heading", { level: 2, name: "This session" }).classList.contains("h2")).toBe(true);
 
     expect(card.querySelector(".kpi .v")?.textContent).toBe("8 / 20");
-    expect(card.querySelector(".kpi .l")?.textContent).toBe("words cleared");
+    expect(card.querySelector(".kpi .l")?.textContent).toBe("cards cleared");
     expect([...card.querySelectorAll(".tally > div")].map((row) => row.textContent)).toEqual([
       "Right7",
       "Wrong2",

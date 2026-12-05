@@ -121,6 +121,7 @@ describe("SessionWords", () => {
   const item = (term: string, meaning: string, correct: boolean, leech: boolean, hard: boolean): SessionWordItem => ({
     wordSlug: `W-${term}`,
     drill: "term_meaning",
+    direction: "Word → Meaning",
     term,
     meaning,
     lang: "ja",
@@ -131,13 +132,12 @@ describe("SessionWords", () => {
 
   const items = [item("飲む", "to drink", false, true, false), item("行く", "to go", false, false, true), item("食べる", "to eat", true, false, false)];
 
-  test("a card of the session's words: result mark, leech suggestion, and the hard toggle", () => {
-    render(<SessionWords items={items} drillLabel="Term → Meaning" onToggleHard={() => {}} />);
+  test("a card of the session's cards: result mark, leech suggestion, and the hard toggle", () => {
+    render(<SessionWords items={items} onToggleHard={() => {}} />);
 
-    const card = screen.getByRole("region", { name: "Words in this session" });
+    const card = screen.getByRole("region", { name: "Cards in this session" });
     expect(card.classList.contains("card")).toBe(true);
-    expect(within(card).getByRole("heading", { level: 2, name: "Words in this session" })).toBeDefined();
-    expect(within(card).getByText("Term → Meaning")).toBeDefined();
+    expect(within(card).getByRole("heading", { level: 2, name: "Cards in this session" })).toBeDefined();
 
     const rows = [...card.querySelectorAll(".word-list li > article.word")];
     expect(rows).toHaveLength(3);
@@ -156,10 +156,10 @@ describe("SessionWords", () => {
     expect(unmark.textContent).toBe("Hard");
   });
 
-  test("the toggle reports the word", async () => {
+  test("the toggle reports the card", async () => {
     const user = userEvent.setup();
     const onToggleHard = mock((_item: SessionWordItem) => {});
-    render(<SessionWords items={items} drillLabel="Term → Meaning" onToggleHard={onToggleHard} />);
+    render(<SessionWords items={items} onToggleHard={onToggleHard} />);
 
     await user.click(screen.getByRole("button", { name: "Mark 食べる hard" }));
     expect(onToggleHard).toHaveBeenCalledWith(items[2]!);
