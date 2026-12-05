@@ -85,6 +85,18 @@ The word detail page shows the metrics defined in [10](10-analytics.md):
 
 A deck summary shows counts by maturity, a due forecast for the next 7 days, and true retention.
 
+Layout on the word page:
+- In Effort and fluency, every number in a row starts on the same line; labels sit under their numbers and wrap without moving any number. Three columns on desktop, two on a phone. Accuracy keeps the label "accuracy" with "N% last 10" as a second, fainter line.
+- The paired lines become four facts, one per line: Easy mode accuracy, Hard mode accuracy, First seen, Last reviewed. A mode with no answers reads "No answers yet", never "—".
+- History stays a table on desktop. At 640 px and narrower, each attempt is one block: the date and time with "Right · Good" (or "Wrong · Again") on the first line, and "2.8s · recall 88% · next in 12d" on the second; no column header. A first attempt with no prediction reads "recall —".
+
+**UI:** `docs/design/fr-6.html`
+
+**Acceptance**
+- At 390 px, in WebKit and Chromium, the six Effort and fluency numbers in each row share the same top edge, including when a label wraps to two lines.
+- Easy and hard mode accuracy show as two separate lines; a mode with no answers reads "No answers yet".
+- At 390 px, each history attempt shows on exactly two lines with its date, result, rating, time, predicted recall and interval, there is no column header, and the page has no horizontal scroll. At 1280 px, History is the six-column table.
+
 ## FR-7 Notification panel (M)
 
 - A bell in the header opens a panel listing:
