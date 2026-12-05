@@ -599,7 +599,7 @@ Extends FR-2 and FR-37. Most modals close only with ✕ or Esc, so a Learner who
 - A press that starts inside the modal and ends outside it (selecting text in a field and releasing past its edge) does not close it.
 - While a modal is saving, it can't be closed by an outside click, ✕ or Esc, as today.
 - A form modal with unsaved changes asks **"Discard changes?"**, subtitle "What you've entered here will be lost.", with **Keep editing** and **Discard**, before an outside click, ✕ or Esc closes it. The forms are add words, add/edit word, new/edit deck, Import CSV and Import decks. **Cancel** closes without asking.
-- Unsaved changes means: any field differs from when the modal opened; in Add words, any word has text; in Import CSV and Import decks, a file is chosen and not yet imported. A form changed back to how it opened closes at once. Import CSV showing its result ("Done") closes at once.
+- Unsaved changes means: any field differs from when the modal opened; in Add words, any word has text; in Import CSV, a file is chosen and not yet imported; in Import decks, a file is chosen or a language is typed. A form changed back to how it opened closes at once. Import CSV showing its result ("Done") closes at once.
 - Keep editing, ✕, Esc or a click outside the prompt closes only the prompt; the form keeps its text, open word and scroll. Discard closes both and saves nothing.
 - Closing a modal changes no data, and the page underneath keeps its scroll position.
 - **Won't:** swipe-down to close on phones, saving a draft to restore later, a close animation.
