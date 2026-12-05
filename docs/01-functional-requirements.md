@@ -591,6 +591,30 @@ Extends FR-2, FR-5 and FR-10. A Learner who wants to leave Voca has no way to do
 - Signing in again with the same Google account returns a Learner with a new slug, no decks and default settings.
 - When the delete fails, the modal shows the failure message, and the account still signs in and owns all its decks.
 
+## FR-38 Close modals by clicking outside (S)
+
+Extends FR-2 and FR-37. Most modals close only with ✕ or Esc, so a Learner who clicks the dimmed page to leave finds the modal still open. Every modal closes the way people expect, and a form never loses what was typed to a stray click.
+
+- A click or tap on the dimmed area outside any modal closes it, as ✕ does: word details, add words, add/edit word, delete word, Import CSV, new/edit deck, delete deck, delete decks, Import decks, snooze and delete account.
+- A press that starts inside the modal and ends outside it (selecting text in a field and releasing past its edge) does not close it.
+- While a modal is saving, it can't be closed by an outside click, ✕ or Esc, as today.
+- A form modal with unsaved changes asks **"Discard changes?"**, subtitle "What you've entered here will be lost.", with **Keep editing** and **Discard**, before an outside click, ✕ or Esc closes it. The forms are add words, add/edit word, new/edit deck, Import CSV and Import decks. **Cancel** closes without asking.
+- Unsaved changes means: any field differs from when the modal opened; in Add words, any word has text; in Import CSV and Import decks, a file is chosen and not yet imported. A form changed back to how it opened closes at once. Import CSV showing its result ("Done") closes at once.
+- Keep editing, ✕, Esc or a click outside the prompt closes only the prompt; the form keeps its text, open word and scroll. Discard closes both and saves nothing.
+- Closing a modal changes no data, and the page underneath keeps its scroll position.
+- **Won't:** swipe-down to close on phones, saving a draft to restore later, a close animation.
+
+**UI:** `docs/design/fr-38.html`
+
+**Acceptance**
+- Each of the 11 modals, unchanged or not a form, closes on a click outside it, and no data changes.
+- A click inside a modal (title, body, footer, the space between fields) never closes it, and neither does a press inside a field released outside the modal.
+- While a modal is saving, a click outside leaves it open and the save completes.
+- In each of the 5 form modals with unsaved changes, an outside click, ✕ and Esc each open "Discard changes?" and leave the form open; Cancel closes it without the prompt.
+- In the prompt, Keep editing, ✕, Esc and a click outside return to the form with every typed value intact; Discard closes both and nothing is saved.
+- A form edited and then changed back to its opening values closes on an outside click without the prompt.
+- After the word details modal closes from an outside click, the deck page is at the same scroll position.
+
 ## Extra ideas (not in your list)
 
 | Idea | Priority | Why |
