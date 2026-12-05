@@ -23,6 +23,7 @@ jobs:
         with:
           bun-version: 1.3.10
       - run: bun install --frozen-lockfile
+      - run: bunx playwright-core install --with-deps chromium webkit
       # A task PR is one linked (GitHub's "closing issues": a closing keyword or the Development sidebar) to an issue
       # labelled `task`. It runs the path guard with the hash written on that issue's VERIFY line.
       # Ceiling: a PR not linked to its task issue skips the guard; the owner's review is the backstop.
