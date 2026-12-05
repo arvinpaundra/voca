@@ -48,7 +48,13 @@ const calendarDay = (millis: number, timezone: string): number => {
 export const daysUntil = (instant: unknown, now: DateTime.Utc, timezone: string): number =>
   calendarDay(instantMillis(instant), timezone) - calendarDay(DateTime.toEpochMillis(now), timezone);
 
+export const MATURITY_LABEL = { new: "New", learning: "Learning", mature: "Mature" } as const;
+
 export const percent = (ratio: number | null): string => (ratio === null ? dash : `${Math.round(ratio * 100)}%`);
+
+export const barWidth = (ratio: number | null): string => `${Math.round((ratio ?? 0) * 100)}%`;
+
+export const modeAccuracy = (ratio: number | null): string => (ratio === null ? "No answers yet" : percent(ratio));
 
 export const stability = (stabilityDays: number | null): string =>
   stabilityDays === null ? dash : `${stabilityDays.toFixed(1)}d`;

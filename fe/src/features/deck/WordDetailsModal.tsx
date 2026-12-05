@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown } from "lucide-react";
 import type { Word, WordDrillStats } from "@voca/contract";
+import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
+import { Skeleton } from "../../components/Skeleton";
 import { StatStrip } from "../../components/StatStrip";
 import { wordStatsQuery } from "../../lib/queries";
 import { queryClient } from "../../lib/queryClient";
 import { WordText } from "../../components/WordText";
 import { wordHref } from "../word/wordHref";
-import { percent, stability } from "../word/wordFormat";
+import { MATURITY_LABEL, barWidth, percent, stability } from "../word/wordFormat";
 
 export interface WordDetailsModalProps {
   // The word shown; null keeps the modal closed.
@@ -105,46 +108,68 @@ function WordDetailsDialog({ word, termLang, meaningLang, own, onClose }: WordDe
           </dl>
         )}
 
-        {own !== undefined && <MetricsPanel metrics={metrics} />}
+        {own !== undefined && (
+          <>
+            <hr className="stat-rule" />
+
+            <h3 className="h2">Word stats</h3>
+
+            <MetricsPanel metrics={metrics} />
+          </>
+        )}
       </div>
     </Modal>
   );
 }
 
 function MetricsPanel({ metrics }: { metrics: Metrics }) {
-  if (metrics.kind === "loading") return <p className="muted">Loading the word’s metrics…</p>;
+  if (metrics.kind === "loading") return <Skeleton label="Loading the word’s metrics" rows={3} />;
 
   if (metrics.kind === "failed") return <p className="err">The word’s metrics could not be loaded.</p>;
 
   return (
-    <>
+    <ul className="wstats">
       {metrics.drills.map((drill) => (
-        <DirectionSection key={drill.drill} drill={drill} />
+        <DirectionRow key={drill.drill} drill={drill} />
       ))}
-    </>
+    </ul>
   );
 }
 
-// One direction's metrics, folded to its label and recall now until opened.
-function DirectionSection({ drill }: { drill: WordDrillStats }) {
+// One direction's metrics, folded to its label, stage, bar and recall now until opened.
+function DirectionRow({ drill }: { drill: WordDrillStats }) {
   const [open, setOpen] = useState(false);
+  const studied = drill.reps > 0;
+  const mature = drill.maturity === "mature";
 
   return (
-    <section aria-label={drill.label}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        {`${drill.label} · ${percent(drill.recallNow)}`}
+    <li>
+      <button type="button" className="wstat" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span>{drill.label}</span>
+
+        <Badge variant={mature ? "navy" : "default"} dot={mature}>
+          {MATURITY_LABEL[drill.maturity]}
+        </Badge>
+
+        <span className="bar">
+          <i style={{ width: barWidth(drill.recallNow) }}></i>
+        </span>
+
+        <span className="wstat-pct">{percent(drill.recallNow)}</span>
+
+        <ChevronDown className="i" aria-hidden="true" />
       </button>
 
-      {open && <StatStrip stats={directionStats(drill)} />}
-    </section>
+      {open && (studied ? <StatStrip stats={directionStats(drill)} /> : <p className="muted">Not studied yet. It shows here after its first review.</p>)}
+    </li>
   );
 }
 
 // The five metrics an unfolded direction shows.
 const directionStats = (drill: WordDrillStats) => [
-  { label: "recall now", value: percent(drill.recallNow) },
-  { label: "stability", value: stability(drill.stabilityDays) },
-  { label: "lapses", value: String(drill.lapses) },
-  { label: "reviews", value: String(drill.reps) },
-  { label: "accuracy", value: percent(drill.accuracy.overall) },
+  { key: "recall", label: "recall now", value: percent(drill.recallNow) },
+  { key: "stability", label: "stability", value: stability(drill.stabilityDays) },
+  { key: "lapses", label: "lapses", value: String(drill.lapses) },
+  { key: "reviews", label: "reviews", value: String(drill.reps) },
+  { key: "accuracy", label: "accuracy", value: percent(drill.accuracy.overall) },
 ];
