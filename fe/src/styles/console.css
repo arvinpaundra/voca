@@ -751,3 +751,34 @@ dl.kpis, dl.kpis dd, .deck-stats-strip dd, .deck-stats-strip dl { margin: 0; }
   .modal-foot-stack { flex-direction: column-reverse; }
   .modal-foot-stack .btn { width: 100%; justify-content: center; }
 }
+
+.fluency { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.kpi .l .sub { display: block; color: #a8a29e; }
+.hist-m { display: none; }
+.backlog { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.backlog p { margin: 0; }
+.backlog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.backlog a { color: inherit; font-weight: 600; }
+.stat-rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0 0; }
+.wstats { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.wstats li + li { border-top: 1px solid var(--line); }
+.wstat { display: grid; grid-template-columns: minmax(0, 1fr) auto 72px 44px 16px; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; background: #fff; font: inherit; font-size: var(--small); color: var(--ink); text-align: left; cursor: pointer; }
+.wstat:hover { background: var(--sunken); }
+.wstat .i { width: 16px; height: 16px; color: var(--muted); transition: transform .15s; }
+.wstat[aria-expanded="true"] .i { transform: rotate(180deg); }
+.wstat-pct { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 999px; background: #e7e5e4; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--navy); }
+.wstats .muted { margin: 0; padding: 0 12px 12px; font-size: var(--small); }
+.wstats dl.kpis { padding: 0 12px 12px; }
+@media (max-width: 640px) {
+  .fluency { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hist { display: none; }
+  .hist-m { display: grid; margin: 0; padding: 0; list-style: none; min-width: 0; }
+  .hist-m li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--small); overflow-wrap: anywhere; }
+  .hist-m li:first-child { border-top: 0; }
+  .hist-m .hist-m-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .hist-m .ok { color: var(--ok); font-weight: 600; }
+  .hist-m .no { color: #991b1b; font-weight: 600; }
+  .hist-m .muted { font-size: var(--tiny); }
+}

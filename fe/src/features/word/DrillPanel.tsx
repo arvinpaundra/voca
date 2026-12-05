@@ -5,7 +5,9 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { StatStrip } from "../../components/StatStrip";
+import { WordText } from "../../components/WordText";
 import {
+  MATURITY_LABEL,
   dash,
   dateTime,
   dayCount,
@@ -13,6 +15,7 @@ import {
   difficultyBand,
   dueDay,
   instantMillis,
+  modeAccuracy,
   percent,
   ratingLabel,
   seconds,
@@ -20,8 +23,6 @@ import {
   stability,
   times,
 } from "./wordFormat";
-
-const MATURITY = { new: "New", learning: "Learning", mature: "Mature" } as const;
 
 const dueLabel = (stats: WordDrillStats, now: DateTime.Utc, timezone: string): string => {
   if (stats.nextDue === null) return "next due";
@@ -32,6 +33,15 @@ const dueLabel = (stats: WordDrillStats, now: DateTime.Utc, timezone: string): s
 
   return `next due · in ${left} ${left === 1 ? "day" : "days"}`;
 };
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="legend" style={{ justifyContent: "space-between" }}>
+      <span>{label}</span>
+      <b>{value}</b>
+    </div>
+  );
+}
 
 // One drill of the word page: status and hard toggle, memory, effort, confused with, history.
 export function DrillPanel({
@@ -56,13 +66,20 @@ export function DrillPanel({
   const oldestFirst = [...newestFirst].reverse();
 
   const accuracyLabel =
-    stats.accuracy.last10 === null ? "accuracy" : `accuracy · ${percent(stats.accuracy.last10)} last 10`;
+    stats.accuracy.last10 === null ? (
+      "accuracy"
+    ) : (
+      <>
+        accuracy
+        <span className="sub">{`${percent(stats.accuracy.last10)} last 10`}</span>
+      </>
+    );
 
   return (
     <>
       <div className="drill-head">
         <Badge variant={stats.maturity === "mature" ? "navy" : "default"} dot={stats.maturity === "mature"}>
-          {MATURITY[stats.maturity]}
+          {MATURITY_LABEL[stats.maturity]}
         </Badge>
 
         {stats.leech && (
@@ -103,32 +120,25 @@ export function DrillPanel({
           </div>
 
           <StatStrip
+            className="fluency"
             stats={[
-              { label: "reviews", value: String(stats.reps) },
-              { label: "lapses", value: String(stats.lapses) },
-              { label: accuracyLabel, value: percent(stats.accuracy.overall) },
-              { label: "median answer", value: seconds(stats.medianLatencyMs) },
-              { label: "correct in a row", value: String(stats.streak) },
+              { key: "reviews", label: "reviews", value: String(stats.reps) },
+              { key: "lapses", label: "lapses", value: String(stats.lapses) },
+              { key: "accuracy", label: accuracyLabel, value: percent(stats.accuracy.overall) },
+              { key: "median", label: "median answer", value: seconds(stats.medianLatencyMs) },
+              { key: "streak", label: "correct in a row", value: String(stats.streak) },
               {
+                key: "attempts",
                 label: "attempts to clear",
                 value: stats.attemptsToCorrect === null ? dash : stats.attemptsToCorrect.toFixed(1),
               },
             ]}
           />
 
-          <div className="legend" style={{ justifyContent: "space-between" }}>
-            <span>Easy vs hard mode accuracy</span>
-            <b>{`${percent(stats.accuracy.easy)} · ${percent(stats.accuracy.hard)}`}</b>
-          </div>
-
-          <div className="legend" style={{ justifyContent: "space-between" }}>
-            <span>First seen · last reviewed</span>
-            <b>
-              {`${stats.firstSeen === null ? dash : shortDate(stats.firstSeen, timezone)} · ${
-                stats.lastReviewed === null ? dash : shortDate(stats.lastReviewed, timezone)
-              }`}
-            </b>
-          </div>
+          <Fact label="Easy mode accuracy" value={modeAccuracy(stats.accuracy.easy)} />
+          <Fact label="Hard mode accuracy" value={modeAccuracy(stats.accuracy.hard)} />
+          <Fact label="First seen" value={stats.firstSeen === null ? dash : shortDate(stats.firstSeen, timezone)} />
+          <Fact label="Last reviewed" value={stats.lastReviewed === null ? dash : shortDate(stats.lastReviewed, timezone)} />
         </Card>
 
         <Card aria-label="Confused with">
@@ -143,7 +153,7 @@ export function DrillPanel({
               {confused.map((entry) => (
                 <li key={entry.wordSlug}>
                   <span className="t" lang={termLang} dir="auto">
-                    {entry.term}
+                    <WordText text={entry.term} faceLang={termLang} />
                   </span>
                   <span className="muted">{times(entry.count)}</span>
                 </li>
@@ -185,6 +195,23 @@ export function DrillPanel({
               <span className="num">{seconds(entry.latencyMs)}</span>
               <span className="num">{percent(entry.predictedRecall)}</span>
               <span className="num">{dayCount(entry.intervalDays)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <ul className="hist-m">
+          {newestFirst.map((entry, index) => (
+            <li key={index}>
+              <span className="hist-m-top">
+                <span>{dateTime(entry.at, timezone)}</span>
+                <span>
+                  <span className={entry.correct ? "ok" : "no"}>{entry.correct ? "Right" : "Wrong"}</span>
+                  {` · ${ratingLabel(entry.rating)}`}
+                </span>
+              </span>
+              <span className="muted">
+                {`${seconds(entry.latencyMs)} · recall ${percent(entry.predictedRecall)} · next in ${dayCount(entry.intervalDays)}`}
+              </span>
             </li>
           ))}
         </ul>
