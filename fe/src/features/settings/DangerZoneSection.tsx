@@ -78,7 +78,6 @@ function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () =>
       description="This can’t be undone."
       onClose={onClose}
       busy={busy}
-      closeOnBackdrop
       stackFooter
       footer={
         <>
