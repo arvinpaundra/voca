@@ -43,7 +43,9 @@ export function SessionWords({
                 <span className="w-meaning">
                   <WordText text={item.meaning} faceLang={item.lang} />
                 </span>
-                <span className="w-deck">{item.direction}</span>
+                <span className="w-deck" style={{ whiteSpace: "nowrap" }}>
+                  {item.direction}
+                </span>
               </div>
 
               {/* A fixed width keeps the dot aligned whether or not the "Suggested" badge is shown. */}
