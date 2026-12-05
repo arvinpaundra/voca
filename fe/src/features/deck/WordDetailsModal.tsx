@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import type { Word, WordDrillStats } from "@voca/contract";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { Meter } from "../../components/Meter";
 import { Modal } from "../../components/Modal";
 import { Skeleton } from "../../components/Skeleton";
 import { StatStrip } from "../../components/StatStrip";
@@ -11,7 +12,7 @@ import { wordStatsQuery } from "../../lib/queries";
 import { queryClient } from "../../lib/queryClient";
 import { WordText } from "../../components/WordText";
 import { wordHref } from "../word/wordHref";
-import { MATURITY_LABEL, barWidth, percent, stability } from "../word/wordFormat";
+import { MATURITY_LABEL, percent, stability } from "../word/wordFormat";
 
 export interface WordDetailsModalProps {
   // The word shown; null keeps the modal closed.
@@ -81,7 +82,7 @@ function WordDetailsDialog({ word, termLang, meaningLang, own, onClose }: WordDe
     >
       <div className="grid gap-3">
         {word.reading !== null && (
-          <p lang={termLang} dir="auto">
+          <p className="wd-reading" lang={termLang} dir="auto">
             <WordText text={word.reading} faceLang={termLang} />
           </p>
         )}
@@ -91,8 +92,8 @@ function WordDetailsDialog({ word, termLang, meaningLang, own, onClose }: WordDe
         </p>
 
         {example !== null && (
-          <dl>
-            <dt>Example</dt>
+          <dl className="wd-field">
+            <dt className="eyebrow">Example</dt>
             <dd lang={termLang} dir="auto">
               <WordText text={example} faceLang={termLang} />
             </dd>
@@ -100,8 +101,8 @@ function WordDetailsDialog({ word, termLang, meaningLang, own, onClose }: WordDe
         )}
 
         {notes !== null && (
-          <dl>
-            <dt>Notes</dt>
+          <dl className="wd-field">
+            <dt className="eyebrow">Notes</dt>
             <dd dir="auto">
               <WordText text={notes} faceLang={termLang} />
             </dd>
@@ -123,9 +124,15 @@ function WordDetailsDialog({ word, termLang, meaningLang, own, onClose }: WordDe
 }
 
 function MetricsPanel({ metrics }: { metrics: Metrics }) {
-  if (metrics.kind === "loading") return <Skeleton label="Loading the word’s metrics" rows={3} />;
+  if (metrics.kind === "loading") return <Skeleton label="Loading the word’s metrics" rows={3} className="wstats wstats-load" />;
 
-  if (metrics.kind === "failed") return <p className="err">The word’s metrics could not be loaded.</p>;
+  if (metrics.kind === "failed") {
+    return (
+      <p role="alert" className="alert alert-bad">
+        The word’s metrics could not be loaded.
+      </p>
+    );
+  }
 
   return (
     <ul className="wstats">
@@ -145,22 +152,22 @@ function DirectionRow({ drill }: { drill: WordDrillStats }) {
   return (
     <li>
       <button type="button" className="wstat" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        <span>{drill.label}</span>
+        <span className="wstat-name">
+          <span>{drill.label}</span>
 
-        <Badge variant={mature ? "navy" : "default"} dot={mature}>
-          {MATURITY_LABEL[drill.maturity]}
-        </Badge>
-
-        <span className="bar">
-          <i style={{ width: barWidth(drill.recallNow) }}></i>
+          <Badge variant={mature ? "navy" : "default"} dot={mature}>
+            {MATURITY_LABEL[drill.maturity]}
+          </Badge>
         </span>
+
+        <Meter ratio={drill.recallNow} />
 
         <span className="wstat-pct">{percent(drill.recallNow)}</span>
 
         <ChevronDown className="i" aria-hidden="true" />
       </button>
 
-      {open && (studied ? <StatStrip stats={directionStats(drill)} /> : <p className="muted">Not studied yet. It shows here after its first review.</p>)}
+      {open && (studied ? <StatStrip stats={directionStats(drill)} className="wstat-kpis" /> : <p className="muted">Not studied yet. It shows here after its first review.</p>)}
     </li>
   );
 }
