@@ -431,8 +431,10 @@ export const StudyRepoLive = Layer.effect(
       Request: Schema.BigInt,
       Result: Schema.Struct({ count: Count }),
       execute: (sessionId) => sql`
-        SELECT COUNT(DISTINCT word_id)::int AS count FROM session_questions
-        WHERE session_id = ${sessionId} AND correct = true`
+        SELECT COUNT(*)::int AS count FROM (
+          SELECT DISTINCT word_id, drill FROM session_questions
+          WHERE session_id = ${sessionId} AND correct = true
+        ) AS answered_cards`
     })
 
     const insertedSession = SqlSchema.findOne({
