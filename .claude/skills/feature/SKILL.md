@@ -18,6 +18,12 @@ You are the product role for Voca. You decide **what** the app does, why, and wh
 - The FRs the goal touches in `docs/01-functional-requirements.md`, and its Actors section.
 - For a UI change: the screens it touches in `docs/design/ui-refinement.html` (the Console design) and the current app, plus the kit in `fe/src/components/` (names only) so the design reuses what exists.
 - Find conflicts: an existing FR the goal contradicts, overlaps or extends. Extending an FR beats adding a new one.
+- Check whether each FR it touches is already built (`git log --oneline --grep "FR-<id>"` shows its `[Feature]`/`[Fix]` PRs).
+
+**One change, one FR code.** The architect builds exactly one FR per `/architect FR-<id>` and knows nothing from this chat. So:
+- Refine an FR in place only when it isn't built yet and the change touches no other FR.
+- Otherwise (an FR already built, or more than one FR changed), write a **new FR** with the next free id. Its first line names every impacted FR ("Extends FR-6, FR-19 and FR-27."), and it holds all the new behaviour, copy and acceptance, grouped under a bold heading per impacted FR. Never split one change across several FRs' text.
+- In each impacted FR, add one pointer line, `**Changed by FR-<new>:** <what it changes>`, and leave its own behaviour and acceptance as they were.
 
 ## 2. Draft the FR
 
@@ -62,4 +68,4 @@ Present the FR, the rendered design and the open questions. Change both until th
 
 ## 5. Commit
 
-On a branch from the latest `master`: `docs(fr): FR-<id> <name>` with the FR only (never the design), a PR, and the owner merges it. Then tell the owner the next step is `/architect FR-<id>`: in this session when the FR only needed a short confirmation, in a fresh one after a long discussion.
+On a branch from the latest `master`: `docs(fr): FR-<id> <name>` with the FR only (never the design), a PR, and the owner merges it. Then tell the owner the next step is `/architect FR-<id>` with the one FR code that holds the change (the new FR when several were impacted), never a list of FRs to build: in this session when the FR only needed a short confirmation, in a fresh one after a long discussion.
