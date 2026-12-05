@@ -9,6 +9,7 @@ import { WordText } from "../../components/WordText";
 export type SessionWordItem = {
   readonly wordSlug: string;
   readonly drill: Drill;
+  readonly direction: string;
   readonly term: string;
   readonly meaning: string;
   readonly lang: string;
@@ -19,25 +20,20 @@ export type SessionWordItem = {
 
 export function SessionWords({
   items,
-  drillLabel,
   onToggleHard,
 }: {
   items: readonly SessionWordItem[];
-  drillLabel: string;
   onToggleHard: (item: SessionWordItem) => void;
 }) {
   return (
-    <Card aria-label="Words in this session">
+    <Card aria-label="Cards in this session">
       <div className="card-head">
-        <h2 className="h2">Words in this session</h2>
-        <span className="muted" style={{ fontSize: 12 }}>
-          {drillLabel}
-        </span>
+        <h2 className="h2">Cards in this session</h2>
       </div>
 
       <ul className="word-list sess" style={{ border: 0 }}>
         {items.map((item) => (
-          <li key={item.wordSlug}>
+          <li key={`${item.wordSlug}:${item.drill}`}>
             <article className="word">
               <span className="w-term" lang={item.lang} dir="auto">
                 <WordText text={item.term} faceLang={item.lang} />
@@ -46,6 +42,9 @@ export function SessionWords({
               <div className="w-body">
                 <span className="w-meaning">
                   <WordText text={item.meaning} faceLang={item.lang} />
+                </span>
+                <span className="w-deck" style={{ whiteSpace: "nowrap" }}>
+                  {item.direction}
                 </span>
               </div>
 
