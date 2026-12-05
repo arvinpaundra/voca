@@ -85,15 +85,7 @@ The word detail page shows the metrics defined in [10](10-analytics.md):
 
 A deck summary shows counts by maturity, a due forecast for the next 7 days, and true retention.
 
-Layout on the word page:
-- In Effort and fluency, every number in a row starts on the same line; labels sit under their numbers and wrap without moving any number. Three columns on desktop, two on a phone. Accuracy keeps the label "accuracy" with "N% last 10" as a second, fainter line.
-- The paired lines become four facts, one per line: Easy mode accuracy, Hard mode accuracy, First seen, Last reviewed. A mode with no answers reads "No answers yet", never "—".
-- History stays a table on desktop. At 640 px and narrower, each attempt is one block: the date and time with "Right · Good" (or "Wrong · Again") on the first line, and "2.8s · recall 88% · next in 12d" on the second; no column header. A first attempt with no prediction reads "recall —".
-
-**Acceptance**
-- At 390 px, in WebKit and Chromium, the six Effort and fluency numbers in each row share the same top edge, including when a label wraps to two lines.
-- Easy and hard mode accuracy show as two separate lines; a mode with no answers reads "No answers yet".
-- At 390 px, each history attempt shows on exactly two lines with its date, result, rating, time, predicted recall and interval, there is no column header, and the page has no horizontal scroll. At 1280 px, History is the six-column table.
+**Changed by FR-40:** the word page's Effort and fluency and History layout.
 
 ## FR-7 Notification panel (M)
 
@@ -211,18 +203,15 @@ The signed-in home at `/app`, top to bottom:
 - **Activity:** the heatmap (FR-18).
 - **Progress:** cards by maturity (new, learning, mature), true retention and calibration over 30 days, reviews per day over 30 days, and the due forecast for the next 7 study days.
 - **My decks:** each deck with its languages, word count and due count.
-- **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all: "2 decks have a lot of words due:", one line per deck ("DAY 7 N3 · 112 words due"), largest due count first, then "You can snooze a deck from its page." on its own line. At most 5 decks are listed; when more qualify, the lead line counts them all ("8 decks have a lot of words due:") and a last line "and 3 more decks" ("and 1 more deck") links to My decks. Each deck title links to its deck page, where it can be snoozed. The hint is one column of text at every width, and a long deck title wraps inside it. It has no button and no dismiss. It goes away once no deck qualifies.
+- **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all. It has no button and no dismiss. It goes away once no deck qualifies. **Changed by FR-40:** the hint's layout, deck limit and links.
 - **Won't:** tags, weekly chart, "words mastered", "best deck". They need definitions the data model does not have.
 
 **Acceptance**
 - With a remembered session size of 20, a deck with 61 due words shows the hint and a deck with 60 shows none. With a size of 7, the threshold is 30, not 21.
 - The count is every due word in the deck, overdue or not.
 - A snoozed deck never appears in the hint, whatever its due count.
-- When two or more decks qualify, exactly one hint is shown, and it lists each of them with its due count, one deck per line, largest due count first; ties keep the order of My decks.
-- At 390 px and 320 px wide, every line of the hint starts at the same left edge (no text sits beside other text), and a 60-character deck title shows in full.
+- When two or more decks qualify, exactly one hint is shown, and it lists each of them with its due count.
 - The hint has no button or dismiss control, and it is gone on the next load once no deck qualifies.
-- Each listed deck title opens that deck's page.
-- With 8 qualifying decks, the hint reads "8 decks have a lot of words due:", lists the 5 with the most due words, and ends the list with "and 3 more decks", which opens My decks. With 6, it reads "and 1 more deck". With 5 or fewer, there is no such line.
 
 ## FR-20 Deck snooze (S)
 
@@ -350,16 +339,11 @@ Extends FR-2 and FR-6. The word modal shows five metrics for each of up to four 
 
 - Each direction's metrics sit in their own foldable section. Folded, it shows the direction label and its recall now; unfolded, every metric as today.
 - All directions start folded.
-- A thin divider separates the word's content (term, reading, meaning, example, notes) from its stats. Below it, the directions sit under a "Word stats" heading in one bordered list. Each folded row shows the label, its stage badge (New, Learning or Mature, as on the word page), a bar filled to the recall-now percentage, the percentage and a chevron, and the whole row opens or folds it. Several rows can be open at once.
-- A direction not studied yet shows an empty bar and "—"; opened, it reads "Not studied yet. It shows here after its first review."
-- While the metrics load, the list shows placeholder rows; if they fail, "The word's metrics could not be loaded." under the heading.
 - **Won't:** change the metrics themselves, or the word page.
+- **Changed by FR-40:** the look of the directions list ("Word stats").
 
 **Acceptance**
 - Opening the word modal shows every direction folded, each with its label and recall-now percentage.
-- On the Learner's own deck, a divider and the "Word stats" heading sit between the word's content and its directions; a Community preview shows neither.
-- Each folded row shows its stage badge and a bar whose filled share equals its recall now (82% fills 82%), and the whole row is one control that reports whether it is open.
-- A direction with no recall now shows "—" and an empty bar, and unfolds to "Not studied yet. It shows here after its first review."
 - Unfolding a direction shows its recall now, stability, lapses, reviews and accuracy; folding hides them again.
 - The word page shows every FR-6 metric unchanged.
 
@@ -645,6 +629,42 @@ Extends FR-11, FR-13 and FR-17. Setup counts new cards per drill, but a session 
 - A deck with 6 words and no cards, 2 drills selected: a size-20 session holds 12 cards and shows "Only 12 of the 20 cards you asked for were available today."
 - During a size-20 session the panel reads "N / 20 cards cleared", with N counting cards answered correctly.
 - After a session that asked 食べる in Word → Meaning and Meaning → Word, "Cards in this session" lists 食べる twice, each row with its direction; marking one hard leaves the other unmarked.
+
+## FR-40 Word stats and backlog hint polish (S)
+
+Extends FR-6, FR-19 and FR-27. On a phone, the word page's stats sit at uneven heights and its History table breaks each attempt over two misaligned lines; the word modal's drills are plain text lines that don't look openable; and the dashboard's backlog hint splits into two columns. These three screens get a clean layout. FR-6, FR-19 and FR-27 keep their behaviour; this FR changes only what is listed here.
+
+**Word page (FR-6)**
+- In Effort and fluency, every number in a row starts on the same line; labels sit under their numbers and wrap without moving any number. Three columns on desktop, two at 640 px and narrower. Accuracy keeps the label "accuracy" with "N% last 10" as a second, fainter line.
+- "Easy vs hard mode accuracy" and "First seen · last reviewed" become four facts, one per line, label on the left and value on the right: Easy mode accuracy, Hard mode accuracy, First seen, Last reviewed. A mode with no answers reads "No answers yet", never "—".
+- History stays the six-column table on desktop. At 640 px and narrower, each attempt is one block of two lines, with no column header: the date and time on the left and "Right · Good" (or "Wrong · Again") on the right, then "2.8s · recall 88% · next in 12d" in muted text. A first attempt with no prediction reads "recall —".
+- Confused with and every other number stay as they are.
+
+**Word modal (FR-27)**
+- On the Learner's own deck, a thin divider (1 px, the line colour) separates the word's content (term, reading, meaning, example, notes) from its stats. Below it, the directions sit under a "Word stats" heading in one bordered list. A Community preview shows neither.
+- Each folded row shows the direction label, its stage badge (New, Learning or Mature, as on the word page), a bar filled to the recall-now percentage, the percentage and a chevron. The whole row opens or folds it; several rows can be open at once. An open row shows its five numbers (recall now, stability, lapses, reviews, accuracy) in one line on desktop, two lines of three at 640 px and narrower.
+- A direction not studied yet shows an empty bar and "—"; opened, it reads "Not studied yet. It shows here after its first review."
+- While the metrics load, the list shows placeholder rows; if they fail, "The word's metrics could not be loaded." under the heading.
+
+**Backlog hint (FR-19)**
+- The hint is one column of text at every width, after the info icon. A long deck title wraps inside it.
+- One deck: "Japanese N4 has 84 words due. You can snooze a deck from its page."
+- Several decks: "2 decks have a lot of words due:", one line per deck ("DAY 7 N3 · 112 words due"), largest due count first (ties keep the order of My decks), then "You can snooze a deck from its page." on its own line.
+- At most 5 decks are listed. When more qualify, the lead line counts them all ("8 decks have a lot of words due:") and a last line "and 3 more decks" ("and 1 more deck") links to My decks.
+- Each deck title links to its deck page, where it can be snoozed. The hint still has no button and no dismiss.
+
+- **Won't:** new metrics, a colour for low recall, remembering which modal rows were open, a dismiss for the hint.
+
+**Acceptance**
+- At 390 px, in WebKit and Chromium, the Effort and fluency numbers in each row share the same top edge, including when a label wraps to two lines.
+- Easy and hard mode accuracy show as two separate lines; a mode with no answers reads "No answers yet".
+- At 390 px, each history attempt shows on exactly two lines with its date, result, rating, time, predicted recall and interval, there is no column header, and the page has no horizontal scroll. At 1280 px, History is the six-column table.
+- In the word modal on the Learner's own deck, a divider and the "Word stats" heading sit between the word's content and its directions; a Community preview shows neither.
+- Each folded direction row shows its stage badge and a bar whose filled share equals its recall now (82% fills 82%), and the whole row is one control that reports whether it is open.
+- A direction with no recall now shows "—" and an empty bar, and unfolds to "Not studied yet. It shows here after its first review."
+- With two qualifying decks, the hint shows the lead line, one line per deck largest due count first, and the snooze line on its own; at 390 px and 320 px every line starts at the same left edge, and a 60-character deck title shows in full.
+- Each listed deck title opens that deck's page.
+- With 8 qualifying decks, the hint reads "8 decks have a lot of words due:", lists the 5 with the most due words, and ends the list with "and 3 more decks", which opens My decks. With 6, it reads "and 1 more deck". With 5 or fewer, there is no such line.
 
 ## Extra ideas (not in your list)
 
