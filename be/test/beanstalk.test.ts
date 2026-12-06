@@ -59,7 +59,7 @@ describe("put and reserve", () => {
   })
 
   test("reserve gives none when no job is ready in time", async () => {
-    const job = await inTube((client) => client.reserve(1))
+    const job = await inTube((client) => client.reserve(0))
 
     expect(Option.isNone(job)).toBe(true)
   })
