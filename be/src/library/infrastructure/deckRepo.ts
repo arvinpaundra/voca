@@ -497,6 +497,8 @@ export const DeckRepoLive = Layer.effect(
     return DeckRepo.of({
       listPage: (learnerId, query: OwnedDeckQuery, now) =>
         Effect.gen(function* () {
+          yield* Effect.die("not implemented: SL")
+
           // One extra row tells whether a next page exists.
           const rows = yield* listPageRows({
             learnerId,
