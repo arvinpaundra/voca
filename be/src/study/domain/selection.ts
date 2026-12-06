@@ -41,12 +41,44 @@ const dueCardsOf = (input: {
   return due.sort((a, b) => a.due - b.due)
 }
 
-const newCardsOf = (_input: {
+const unseenCardsOf = (input: {
+  readonly words: ReadonlyArray<StudyWord>
+  readonly dueAt: ReadonlyMap<string, number>
+  readonly drills: ReadonlyArray<Drill>
+}): Array<Pick> => {
+  const unseen: Array<Pick> = []
+
+  for (const drill of input.drills) {
+    for (const word of input.words) {
+      if (!appliesTo(drill, word)) {
+        continue
+      }
+
+      if (input.dueAt.has(cardKey(word.id, drill))) {
+        continue
+      }
+
+      unseen.push({ word, drill })
+    }
+  }
+
+  return unseen
+}
+
+/** New cards drawn at random from every unseen card of the selected drills, so each session differs. */
+const newCardsOf = (input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly limit: number
-}): Effect.Effect<Array<Pick>> => Effect.die("not implemented: RN")
+}): Effect.Effect<Array<Pick>> =>
+  Effect.gen(function* () {
+    const unseen = unseenCardsOf(input)
+
+    const shuffled = yield* Random.shuffle(unseen)
+
+    return shuffled.slice(0, Math.max(input.limit, 0))
+  })
 
 export const pickCards = (input: {
   readonly words: ReadonlyArray<StudyWord>
