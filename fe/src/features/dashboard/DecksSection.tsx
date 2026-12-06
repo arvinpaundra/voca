@@ -8,11 +8,15 @@ import { ErrorState } from "../../components/ErrorState";
 import { Skeleton } from "../../components/Skeleton";
 import type { Loadable } from "./dashboardModel";
 
+const SHOWN_DECKS = 3;
+
+const shownDecks = (decks: readonly DeckSummary[]): readonly DeckSummary[] => decks.slice(0, SHOWN_DECKS);
+
 export function DecksSection({ state }: { state: Loadable<readonly DeckSummary[]> }) {
   if (state.kind === "loading") return <Skeleton label="Loading decks" rows={4} />;
   if (state.kind === "failed") return <ErrorState message="Couldn't load your decks." />;
 
-  const top = [...state.value].sort((a, b) => b.dueCount - a.dueCount).slice(0, 3);
+  const top = shownDecks(state.value);
 
   return (
     <Card aria-label="Decks">
