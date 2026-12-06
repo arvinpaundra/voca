@@ -30,7 +30,7 @@ On `/auth/google`, `timezone` is used only when the account is created.
 
 | Method | Path | Body → Response |
 |---|---|---|
-| GET | `/decks` | `?q&termLang&sort=recent\|title\|words\|due&cursor&limit` → `Page<DeckSummary> & {total, termLangs}` (own decks, with `wordCount` and `dueCount`). No `sort`: newest created first. `recent` = last edited first, `title` A–Z, `words` and `due` biggest first, ties by title. `q` matches the title, `termLang` is an exact tag. `total` and `termLangs` (sorted, distinct) describe the whole library, whatever the query (FR-31) |
+| GET | `/decks` | `?q&termLang&sort=recent\|title\|words\|due&cursor&limit` → `Page<DeckSummary> & {total, termLangs}` (own decks, with `wordCount` and `dueCount`). No `sort`: newest created first. `recent` = last edited first, `title` A–Z, `words` and `due` biggest first, ties by title. Every sort, the default one included, lists the decks whose snooze is still on last; each group keeps the sort (FR-41). `q` matches the title, `termLang` is an exact tag. `total` and `termLangs` (sorted, distinct) describe the whole library, whatever the query (FR-31) |
 | POST | `/decks` | `{title, description?, termLang, meaningLang}` → `Deck` |
 | GET | `/decks/:deckSlug` | → `Deck & {wordCount, dueCount}` |
 | GET | `/decks/:deckSlug/drills` | → `[{drill, label, due, new}]`: only drills that apply to at least one word (FR-17); `new` counts the deck's words with no Card in that drill, whatever the daily target (FR-36) |
