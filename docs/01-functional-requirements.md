@@ -638,6 +638,8 @@ Extends FR-11, FR-13 and FR-17. Setup counts new cards per drill, but a session 
 - Hard words sessions follow the same rules.
 - **Won't:** keeping a word to one direction per session, spacing a word's directions apart, a setting to choose between the two.
 
+**Changed by FR-40:** new cards are drawn at random from the deck instead of round-robin from its first words.
+
 **Acceptance**
 - A deck with 10 words and no cards, 2 drills selected: a size-20 session holds 20 cards, each word once in each drill.
 - No session asks the same word in the same drill twice, except as a retry after a wrong answer.
@@ -645,6 +647,25 @@ Extends FR-11, FR-13 and FR-17. Setup counts new cards per drill, but a session 
 - A deck with 6 words and no cards, 2 drills selected: a size-20 session holds 12 cards and shows "Only 12 of the 20 cards you asked for were available today."
 - During a size-20 session the panel reads "N / 20 cards cleared", with N counting cards answered correctly.
 - After a session that asked 食べる in Word → Meaning and Meaning → Word, "Cards in this session" lists 食べる twice, each row with its direction; marking one hard leaves the other unmarked.
+
+## FR-40 New cards are picked at random (S)
+
+Extends FR-39 and FR-36. New cards fill a session by taking, for each selected drill, the first words of the deck that have no card yet, so every drill takes the same words: a size-10 session in 2 drills is the deck's first 5 words, each asked in both directions, and the session feels like the same few words again and again. New cards should be drawn at random from the whole deck, as they were before.
+
+- Due cards come first, most overdue first, as today (FR-39).
+- The rest of the session is filled with new cards drawn at random from all of the deck's new cards in the selected drills (a card is one word in one drill), different every session. The deck's word order plays no part.
+- A word can still come once in each selected drill, when the draw happens to pick it more than once; nothing forces or prevents it.
+- The session's questions stay in random order. Nothing keeps a word's directions apart: they can come one right after the other.
+- Hard words sessions hold no new cards and are unchanged.
+- Nothing on screen changes.
+- **Won't:** spacing a word's directions apart, any fixed pattern in the order, keeping the drills balanced within a session, a setting for any of this.
+
+**Acceptance**
+- A deck with 100 words and no cards, 2 drills selected, size 20: the session's cards are not always the deck's first 10 words in both drills; two sessions started from the same state can hold different cards.
+- On that deck, a new card can come from any word of the deck, including its last word.
+- A session never holds the same card twice, except as a retry after a wrong answer (FR-13).
+- With 5 cards due and new cards left, a size-20 session still holds the 5 due cards and 15 new cards.
+- A deck with 10 words and no cards, 2 drills selected: a size-20 session still holds all 20 cards.
 
 ## Extra ideas (not in your list)
 
