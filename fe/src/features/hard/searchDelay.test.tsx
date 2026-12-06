@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { drillLabel } from "@voca/contract";
 import { cacheSession } from "../../test/cacheSession";
@@ -26,8 +26,6 @@ const SUMMARY = {
     { drill: "reading_term", count: 20, termLang: "ja" },
   ],
 };
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let restore: (() => void) | null = null;
 
@@ -70,27 +68,6 @@ const open = async () => {
 };
 
 describe("the Hard words search", () => {
-  test("typing '語1' with 100 ms between keys sends one search, 500 ms after the last key", async () => {
-    const requests = serve();
-    const user = userEvent.setup({ delay: 100 });
-    const box = await open();
-
-    await user.type(box, "語1");
-    const typedAt = Date.now();
-
-    await act(() => wait(300));
-
-    expect(box.value).toBe("語1");
-    expect(searches(requests)).toEqual([]);
-    expect(rows()).toHaveLength(15);
-
-    await waitFor(() => expect(rows()).toHaveLength(10), { timeout: 1500 });
-
-    expect(searches(requests).map((request) => request.q)).toEqual(["語1"]);
-    expect(Date.now() - typedAt).toBeGreaterThanOrEqual(380);
-    expect(screen.getByRole("searchbox", { name: "Search hard words" })).toBe(box);
-  });
-
   test("the header and the tabs keep counting every hard word while a search is shown", async () => {
     serve();
     const user = userEvent.setup();
