@@ -4,15 +4,28 @@ import { addedLines, check as checkCoverage, parseLcov, report as coverageReport
 import { parseArgs } from "node:util"
 
 const { values: opt } = parseArgs({
-  options: { "print-locked": { type: "string", multiple: true }, body: { type: "string" }, issue: { type: "string" }, hash: { type: "string" }, "print-hash": { type: "boolean", default: false }, scope: { type: "string" }, fast: { type: "boolean", default: false } }
+  options: { "print-locked": { type: "string", multiple: true }, body: { type: "string" }, issue: { type: "string" }, hash: { type: "string" }, "print-hash": { type: "boolean", default: false }, scope: { type: "string" }, fast: { type: "boolean", default: false }, "be-shards": { type: "string", default: process.env.CI ? "3" : "1" } }
 })
 const WORKSPACES = ["contract", "be", "fe"] as const
 type Ws = (typeof WORKSPACES)[number]
 
+const env = { ...process.env, NO_COLOR: "1" }
+
+const clean = (out: string) => out.replace(/^\[warn\] postinstall.*\n.*overhead\.\n?/m, "").trim()
+
 const run = (cmd: string[], cwd = ".") => {
-  const p = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe", env: { ...process.env, NO_COLOR: "1" } })
-  const out = `${p.stdout}${p.stderr}`.replace(/^\[warn\] postinstall.*\n.*overhead\.\n?/m, "").trim()
-  return { ok: p.exitCode === 0, out }
+  const p = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe", env })
+  return { ok: p.exitCode === 0, out: clean(`${p.stdout}${p.stderr}`) }
+}
+
+type Job = { readonly name: string; readonly kill: () => void; readonly done: Promise<{ ok: boolean; out: string }> }
+
+const start = (name: string, cmd: string[], cwd = "."): Job => {
+  const p = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe", env })
+  const done = Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]).then(
+    ([stdout, stderr, code]) => ({ ok: code === 0, out: clean(`${stdout}${stderr}`) })
+  )
+  return { name, kill: () => p.kill(), done }
 }
 
 const fail = (step: string, out: string): never => {
@@ -101,18 +114,55 @@ console.log(`scope: ${scope.join(", ")}${opt.fast ? " (fast)" : ""}`)
 
 const tsc = `${process.cwd()}/node_modules/.bin/tsc`
 step("lint (ast-grep, rules in lint/)", ["bun", "x", "ast-grep", "scan", "--report-style", "short"])
-for (const ws of scope) step(`typecheck ${ws}`, [tsc, "-p", ws])
-const coverageDir = (ws: Ws) => `/tmp/voca-coverage/${ws}`
-const covered: Array<Ws> = []
+
+const jobs: Job[] = scope.map((ws) => start(`typecheck ${ws}`, [tsc, "-p", ws]))
+const coverageDir = (shard: string) => `/tmp/voca-coverage/${shard}`
+const covered: Array<{ readonly ws: Ws; readonly dir: string }> = []
+
+const testJob = (ws: Ws, shard: string, name: string, files: string[]) => {
+  const dir = coverageDir(shard)
+  const coverage = task ? ["--coverage", "--coverage-reporter=lcov", `--coverage-dir=${dir}`] : []
+  const timeout = ws === "be" ? ["--timeout", "30000"] : []
+
+  jobs.push(start(name, ["bun", "test", ...timeout, ...coverage, ...files], ws))
+  if (task) covered.push({ ws, dir })
+}
+
 for (const ws of scope) {
   if (opt.fast && ws === "be") continue
-  const tests = [...new Glob("**/*.test.{ts,tsx}").scanSync({ cwd: ws })].filter((f) => !f.includes("node_modules"))
+  const tests = [...new Glob("**/*.test.{ts,tsx}").scanSync({ cwd: ws })].filter((f) => !f.includes("node_modules")).sort()
   if (!tests.length) continue
 
-  const coverage = task ? ["--coverage", "--coverage-reporter=lcov", `--coverage-dir=${coverageDir(ws)}`] : []
-  const timeout = ws === "be" ? ["--timeout", "30000"] : []
-  step(`test ${ws}`, ["bun", "test", ...timeout, ...coverage], ws)
-  if (task) covered.push(ws)
+  if (ws !== "be") {
+    testJob(ws, ws, `test ${ws}`, [])
+    continue
+  }
+
+  const shards = Math.max(1, Math.min(Number(opt["be-shards"]) || 1, tests.length))
+  for (let i = 0; i < shards; i++) {
+    const files = tests.filter((_, j) => j % shards === i).map((f) => `./${f}`)
+    testJob(ws, `be-${i + 1}`, shards === 1 ? "test be" : `test be (${i + 1}/${shards})`, files)
+  }
+}
+
+if (scope.includes("fe") && !opt.fast) jobs.push(start("build fe", ["bun", "run", "build"], "fe"))
+
+for (const job of jobs) {
+  const result = await job.done
+  if (!result.ok) {
+    for (const other of jobs) other.kill()
+    fail(job.name, result.out)
+  }
+  console.log(`✓ ${job.name}`)
+}
+
+const mergeCoverage = (into: Map<string, Map<number, number>>, from: Map<string, Map<number, number>>) => {
+  for (const [file, lines] of from) {
+    const merged = into.get(file) ?? new Map<number, number>()
+    for (const [line, hits] of lines) merged.set(line, (merged.get(line) ?? 0) + hits)
+    into.set(file, merged)
+  }
+  return into
 }
 
 if (task && base.ok && covered.length) {
@@ -122,17 +172,16 @@ if (task && base.ok && covered.length) {
   }
 
   for (const f of added.keys()) {
-    if (!covered.some((ws) => f.startsWith(`${ws}/`))) added.delete(f)
+    if (!covered.some(({ ws }) => f.startsWith(`${ws}/`))) added.delete(f)
   }
 
-  const coverage = new Map(covered.flatMap((ws) => {
-    const lcov = `${coverageDir(ws)}/lcov.info`
-    return existsSync(lcov) ? [...parseLcov(readFileSync(lcov, "utf8"), ws)] : []
-  }))
+  const coverage = covered.reduce((all, { ws, dir }) => {
+    const lcov = `${dir}/lcov.info`
+    return existsSync(lcov) ? mergeCoverage(all, parseLcov(readFileSync(lcov, "utf8"), ws)) : all
+  }, new Map<string, Map<number, number>>())
 
   const result = checkCoverage(added, coverage)
   if (!result.ok) fail("diff coverage", coverageReport(result))
   console.log(`✓ diff coverage (${coverageReport(result)})`)
 }
-if (scope.includes("fe") && !opt.fast) step("build fe", ["bun", "run", "build"], "fe")
 console.log("\nverify: all green")
