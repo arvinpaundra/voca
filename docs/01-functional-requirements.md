@@ -214,6 +214,8 @@ The signed-in home at `/app`, top to bottom:
 - **Backlog hint:** when a deck that isn't snoozed (FR-20) has a big backlog, a hint above Today names it, e.g. "Japanese N4 has 84 words due. You can snooze a deck from its page." A big backlog means more due words than 3 × the Learner's remembered session size (FR-11), and never fewer than 30. When several decks qualify, one hint lists them all: "2 decks have a lot of words due:", one line per deck ("DAY 7 N3 · 112 words due"), largest due count first, then "You can snooze a deck from its page." on its own line. At most 5 decks are listed; when more qualify, the lead line counts them all ("8 decks have a lot of words due:") and a last line "and 3 more decks" ("and 1 more deck") links to My decks. Each deck title links to its deck page, where it can be snoozed. The hint is one column of text at every width, and a long deck title wraps inside it. It has no button and no dismiss. It goes away once no deck qualifies.
 - **Won't:** tags, weekly chart, "words mastered", "best deck". They need definitions the data model does not have.
 
+**Changed by FR-41:** on screens 1024 px wide and wider, the backlog hint shows a decorative illustration in its empty space, and My decks lists snoozed decks after the others.
+
 **Acceptance**
 - With a remembered session size of 20, a deck with 61 due words shows the hint and a deck with 60 shows none. With a size of 7, the threshold is 30, not 21.
 - The count is every due word in the deck, overdue or not.
@@ -236,6 +238,8 @@ A Learner who falls behind watches the due count keep growing, and the number al
 - A timed snooze ends at the Learner's day start (FR-9) on its end date.
 - In select mode, a tap or click anywhere on a deck row ticks or unticks it and never opens the deck page. The Learner leaves select mode (Done) to open a deck.
 - **Won't:** snoozing a single word.
+
+**Changed by FR-41:** the library and the dashboard's My decks list snoozed decks after every deck that isn't snoozed.
 
 **Acceptance**
 - While a deck is snoozed, its words add 0 to the counts in the notification panel and on the dashboard, and are never picked for a session started from the dashboard or from Hard Words.
@@ -440,6 +444,8 @@ Extends FR-2, FR-5 and FR-8. A Learner with hundreds of decks or hard words wait
 - Counts that describe the whole collection (the library's "N decks", the dashboard and its backlog hint) cover every deck, not only the loaded ones.
 - In library select mode, "select all" selects only the decks loaded so far.
 - **Won't:** page numbers, jumping to the end, changing the sort orders, a delay for the language, sort and drill filters (they apply immediately), searching Hard words by deck name.
+
+**Changed by FR-41:** in the library, snoozed decks come after the others in every sort order.
 
 **Acceptance**
 - With 40 decks, the library first shows 15; using "Load more" shows 30, then 40. On a phone, scrolling to the end does the same without the button. No deck appears twice.
@@ -666,6 +672,40 @@ Extends FR-39 and FR-36. New cards fill a session by taking, for each selected d
 - A session never holds the same card twice, except as a retry after a wrong answer (FR-13).
 - With 5 cards due and new cards left, a size-20 session still holds the 5 due cards and 15 new cards.
 - A deck with 10 words and no cards, 2 drills selected: a size-20 session still holds all 20 cards.
+
+## FR-41 Backlog hint illustration and snoozed decks last (C)
+
+Extends FR-19, FR-20 and FR-31. On a large screen the backlog hint is a short column of text in a full-width box, so most of the box is empty. In the library and in the dashboard's My decks, a snoozed deck with a big backlog sits at the top and pushes down the decks the Learner is actually studying.
+
+**FR-19 Backlog hint**
+- On screens 1024 px wide and wider, the hint shows an illustration in the space to the right of its text.
+- The illustration is a large one-tone silhouette of the Voca mark (its two cards and the "v", without the "voca" name), cropped by the box's right and bottom edges. Three outlined blank cards, one tinted blank card and four dots lead toward it, fading in from the text side.
+- It uses only the hint's own navy at low opacity: no lime, no other colour, no text and no motion.
+- It is one fixed picture, anchored to the box's bottom-right corner and scaled to the box's height. Its pieces never move relative to each other, so nothing in it overlaps at any width, and it never covers the hint's text.
+- It is decoration only: screen readers skip it, and it can't be clicked or focused.
+- On those screens the hint box is at least 128 px tall, so a one-deck hint gets the same illustration.
+- Narrower than 1024 px, the hint is as before: no illustration and no minimum height.
+- The hint's copy, links and rules are unchanged.
+
+**FR-19 / FR-20 / FR-31 Deck order**
+- The library (My decks page) and the dashboard's My decks list every deck that isn't snoozed first, then the snoozed ones. Within each group, the list's sort applies as before: the library's chosen sort (Recent, A–Z, Most words, Most due), and the dashboard's own order.
+- This holds with a search or language filter, and across "Load more" pages: no snoozed deck appears before an unsnoozed one.
+- A timed snooze whose end has passed (FR-20) counts as not snoozed.
+- A deck that is snoozed or unsnoozed moves to its group the next time the list loads.
+- Deck cards look as before.
+- **Won't:** a "Snoozed" section heading, a setting to turn the order off, animating the illustration.
+
+**Acceptance**
+- At 1280 px and at 1024 px, a dashboard with a backlog hint shows the illustration to the right of the text, and no part of it overlaps the text.
+- At 1023 px, 640 px and 390 px, the hint has no illustration.
+- The illustration has `aria-hidden="true"` and contains no link, button or focusable element.
+- At 1280 px, a one-deck hint box is at least 128 px tall.
+- Library with decks A (300 due, snoozed), B (100 due) and C (5 due): sorted by Most due, the order is B, C, A. Sorted A–Z, A comes last.
+- With 20 unsnoozed and 5 snoozed decks, the first 15 shown are all unsnoozed, and the snoozed decks appear only after the last unsnoozed deck.
+- Searching for a title that matches one snoozed and one unsnoozed deck lists the unsnoozed one first.
+- On the dashboard, with the same decks A, B and C, My decks lists B, C, A. With 20 unsnoozed and 5 snoozed decks, the snoozed decks appear only after the last unsnoozed deck, across "Load more".
+- After unsnoozing A and reloading, A is first under Most due.
+- A deck whose timed snooze ended yesterday sorts with the unsnoozed decks.
 
 ## Extra ideas (not in your list)
 
