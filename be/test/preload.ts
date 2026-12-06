@@ -51,6 +51,7 @@ for (const line of Bun.spawnSync([cli ?? "false", "ps", "-a", "--filter", "label
 
 const container = await new GenericContainer("postgres:18.3-alpine")
   .withEnvironment({ POSTGRES_PASSWORD: "voca" })
+  .withCommand(["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"])
   .withExposedPorts(5432)
   .withLabels({ "voca-test": String(process.pid) })
   .withWaitStrategy(new QueryWait())

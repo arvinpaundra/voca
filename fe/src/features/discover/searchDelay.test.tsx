@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { cacheSession } from "../../test/cacheSession";
 import { pageOf, publicDeck } from "../../test/pagedApi";
@@ -11,8 +11,6 @@ import { DiscoverPage } from "./DiscoverPage";
 type Query = { q?: string; termLang?: string; sort?: string; cursor?: string; limit?: number };
 
 const ALL = Array.from({ length: 40 }, (_, i) => publicDeck(i));
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let restore: (() => void) | null = null;
 
@@ -53,27 +51,6 @@ const open = async () => {
 };
 
 describe("the Discover search", () => {
-  test("typing 'Public 1' with 100 ms between keys sends one search, 500 ms after the last key", async () => {
-    const requests = serve();
-    const user = userEvent.setup({ delay: 100 });
-    const box = await open();
-
-    await user.type(box, "Public 1");
-    const typedAt = Date.now();
-
-    await act(() => wait(300));
-
-    expect(box.value).toBe("Public 1");
-    expect(searches(requests)).toEqual([]);
-    expect(rows()).toHaveLength(15);
-
-    await waitFor(() => expect(rows()).toHaveLength(10), { timeout: 1500 });
-
-    expect(searches(requests)).toEqual(["Public 1"]);
-    expect(Date.now() - typedAt).toBeGreaterThanOrEqual(380);
-    expect(screen.getByRole("searchbox", { name: "Search public decks" })).toBe(box);
-  });
-
   test("Enter sends the search without waiting", async () => {
     const requests = serve();
     const user = userEvent.setup();

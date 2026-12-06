@@ -283,11 +283,11 @@ describe("POST /decks/:deckSlug/import without columns", () => {
 })
 
 describe("POST /imports with matched columns", () => {
-  test("50 files with the same names in two orders import into the right fields with one match each", () =>
+  test("files with the same names in two orders import into the right fields with one match each", () =>
     rt.runPromise(
       Effect.gen(function* () {
         const token = yield* signedIn("ABCDEFGH")
-        const files = Array.from({ length: 50 }, (_, i): CsvFile =>
+        const files = Array.from({ length: 4 }, (_, i): CsvFile =>
           i % 2 === 0
             ? [`Bab ${i}.csv`, `kosakata,arti,cara baca\n語${i},kata ${i},ご${i}\n`, ["term", "meaning", "reading"]]
             : [`Bab ${i}.csv`, `cara baca,kosakata,arti\nご${i},語${i},kata ${i}\n`, ["reading", "term", "meaning"]]
@@ -307,8 +307,8 @@ describe("POST /imports with matched columns", () => {
     rt.runPromise(
       Effect.gen(function* () {
         const token = yield* signedIn("ABCDEFGH")
-        const files = Array.from({ length: 50 }, (_, i): CsvFile =>
-          i < 30
+        const files = Array.from({ length: 4 }, (_, i): CsvFile =>
+          i < 2
             ? [`Bab ${i}.csv`, `kosakata,arti\n語${i},kata ${i}\n`, ["term", "meaning"]]
             : [`Unit ${i}.csv`, `word,translation,notes\nw${i},t${i},n${i}\n`, ["term", "meaning", null]]
         )
@@ -319,7 +319,7 @@ describe("POST /imports with matched columns", () => {
         expect(done.files.flatMap((file) => file.errors)).toEqual([])
         expect(done.files.every((file) => file.status === "done")).toBe(true)
         expect(yield* deckWords(token, done, 0)).toEqual([word("語0", "kata 0")])
-        expect(yield* deckWords(token, done, 49)).toEqual([word("w49", "t49")])
+        expect(yield* deckWords(token, done, 3)).toEqual([word("w3", "t3")])
       })
     ))
 

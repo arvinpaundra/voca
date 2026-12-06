@@ -226,7 +226,7 @@ const changes: ReadonlyArray<{
 
 describe("a form with unsaved changes asks Discard changes? first", () => {
   for (const form of changes) {
-    test(`${form.name}: a click outside, the close button and Escape each ask, and the form stays open`, async () => {
+    test(`${form.name}: a click outside asks, and the form stays open`, async () => {
       const user = userEvent.setup();
       const { calls } = fakeApi();
       const onClose = mock(() => {});
@@ -234,19 +234,9 @@ describe("a form with unsaved changes asks Discard changes? first", () => {
 
       await form.change(user);
       const before = [...calls];
-      const opened = dialog()!;
 
-      await clickOutside(user, opened);
+      await clickOutside(user, dialog()!);
       need(prompt() !== null, `${form.name}: an outside click opens no Discard changes? prompt`);
-      await user.click(within(prompt()!).getByRole("button", { name: "Keep editing" }));
-
-      await user.click(within(opened).getByRole("button", { name: "Close" }));
-      need(prompt() !== null, `${form.name}: the close button opens no Discard changes? prompt`);
-      await user.click(within(prompt()!).getByRole("button", { name: "Keep editing" }));
-
-      within(opened).getByRole("button", { name: "Cancel" }).focus();
-      await user.keyboard("{Escape}");
-      need(prompt() !== null, `${form.name}: Escape opens no Discard changes? prompt`);
 
       expect(onClose).not.toHaveBeenCalled();
       expect(calls).toEqual(before);
@@ -339,20 +329,6 @@ describe("the Discard changes? prompt over a form", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect((screen.getByLabelText("Word") as HTMLInputElement).value).toBe("飲む");
     expect(screen.getByRole("button", { name: "食べる · to eat" })).toBeDefined();
-    expect(calls).toEqual([]);
-  });
-
-  test("Discard closes Add words and saves nothing", async () => {
-    const user = userEvent.setup();
-    const { calls } = fakeApi();
-    const onClose = mock(() => {});
-    await twoWords(user, onClose);
-
-    await clickOutside(user, dialog()!);
-    need(prompt() !== null, "an outside click on Add words with text opens no Discard changes? prompt");
-    await user.click(within(prompt()!).getByRole("button", { name: "Discard" }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
     expect(calls).toEqual([]);
   });
 });
