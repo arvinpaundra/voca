@@ -1,5 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import type { DeckSummary, SessionSize } from "@voca/contract";
+import { BacklogArt } from "./BacklogArt";
 import { backlogDecks } from "./backlog";
 
 const LISTED_DECKS = 5;
@@ -24,6 +25,8 @@ export function BacklogHint({ decks, sessionSize }: { decks: readonly DeckSummar
       <CircleAlert className="i" aria-hidden="true" />
 
       <div className="txt">{behind.length === 1 ? <OneDeck deck={behind[0]!} /> : <SeveralDecks behind={behind} />}</div>
+
+      <BacklogArt />
     </div>
   );
 }

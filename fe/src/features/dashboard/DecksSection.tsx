@@ -8,11 +8,15 @@ import { ErrorState } from "../../components/ErrorState";
 import { Skeleton } from "../../components/Skeleton";
 import type { Loadable } from "./dashboardModel";
 
+const shownDecks = (_decks: readonly DeckSummary[]): readonly DeckSummary[] => {
+  throw new Error("not implemented: BA");
+};
+
 export function DecksSection({ state }: { state: Loadable<readonly DeckSummary[]> }) {
   if (state.kind === "loading") return <Skeleton label="Loading decks" rows={4} />;
   if (state.kind === "failed") return <ErrorState message="Couldn't load your decks." />;
 
-  const top = [...state.value].sort((a, b) => b.dueCount - a.dueCount).slice(0, 3);
+  const top = shownDecks(state.value);
 
   return (
     <Card aria-label="Decks">
