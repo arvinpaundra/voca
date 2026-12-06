@@ -41,69 +41,34 @@ const dueCardsOf = (input: {
   return due.sort((a, b) => a.due - b.due)
 }
 
-/**
- * New cards: round-robin over the drills, each time taking the oldest word that the drill applies to, has no card in
- * that drill and isn't already picked in it. Stops at `limit`, which may be zero or negative.
- */
-const newCardsOf = (input: {
+const newCardsOf = (_input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly limit: number
-}): Array<Pick> => {
-  const picks: Array<Pick> = []
-  const picked = new Set<string>()
-  const isFree = (word: StudyWord, drill: Drill): boolean => {
-    const key = cardKey(word.id, drill)
+}): Effect.Effect<Array<Pick>> => Effect.die("not implemented: RN")
 
-    return appliesTo(drill, word) && !input.dueAt.has(key) && !picked.has(key)
-  }
-  let progressed = true
-
-  while (picks.length < input.limit && progressed) {
-    progressed = false
-
-    for (const drill of input.drills) {
-      if (picks.length >= input.limit) {
-        break
-      }
-
-      const word = input.words.find((candidate) => isFree(candidate, drill))
-
-      if (word === undefined) {
-        continue
-      }
-
-      picked.add(cardKey(word.id, drill))
-      picks.push({ word, drill })
-      progressed = true
-    }
-  }
-
-  return picks
-}
-
-/**
- * The cards of a deck session, up to `size`: every due card of the selected drills, most overdue first, then new cards
- * round-robin across the drills. A word can come once in each drill.
- */
 export const pickCards = (input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly dueBefore: number
   readonly size: number
-}): Effect.Effect<Array<Pick>> => {
-  const due = dueCardsOf(input).slice(0, input.size).map(({ pick }) => pick)
-  const fresh = newCardsOf({
-    words: input.words,
-    dueAt: input.dueAt,
-    drills: input.drills,
-    limit: input.size - due.length
-  })
+}): Effect.Effect<Array<Pick>> =>
+  Effect.gen(function* () {
+    const due = dueCardsOf(input)
+      .slice(0, input.size)
+      .map(({ pick }) => pick)
 
-  return Effect.succeed([...due, ...fresh])
-}
+    const fresh = yield* newCardsOf({
+      words: input.words,
+      dueAt: input.dueAt,
+      drills: input.drills,
+      limit: input.size - due.length
+    })
+
+    return [...due, ...fresh]
+  })
 
 /** The cards of a Hard Words session, up to `size`: every hard card, due ones first, most overdue first. */
 export const pickHardCards = <T extends { readonly wordId: bigint; readonly drill: Drill; readonly due: number }>(input: {
