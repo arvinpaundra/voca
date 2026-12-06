@@ -41,69 +41,66 @@ const dueCardsOf = (input: {
   return due.sort((a, b) => a.due - b.due)
 }
 
-/**
- * New cards: round-robin over the drills, each time taking the oldest word that the drill applies to, has no card in
- * that drill and isn't already picked in it. Stops at `limit`, which may be zero or negative.
- */
+const unseenCardsOf = (input: {
+  readonly words: ReadonlyArray<StudyWord>
+  readonly dueAt: ReadonlyMap<string, number>
+  readonly drills: ReadonlyArray<Drill>
+}): Array<Pick> => {
+  const unseen: Array<Pick> = []
+
+  for (const drill of input.drills) {
+    for (const word of input.words) {
+      if (!appliesTo(drill, word)) {
+        continue
+      }
+
+      if (input.dueAt.has(cardKey(word.id, drill))) {
+        continue
+      }
+
+      unseen.push({ word, drill })
+    }
+  }
+
+  return unseen
+}
+
+/** New cards drawn at random from every unseen card of the selected drills, so each session differs. */
 const newCardsOf = (input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly limit: number
-}): Array<Pick> => {
-  const picks: Array<Pick> = []
-  const picked = new Set<string>()
-  const isFree = (word: StudyWord, drill: Drill): boolean => {
-    const key = cardKey(word.id, drill)
+}): Effect.Effect<Array<Pick>> =>
+  Effect.gen(function* () {
+    const unseen = unseenCardsOf(input)
 
-    return appliesTo(drill, word) && !input.dueAt.has(key) && !picked.has(key)
-  }
-  let progressed = true
+    const shuffled = yield* Random.shuffle(unseen)
 
-  while (picks.length < input.limit && progressed) {
-    progressed = false
+    return shuffled.slice(0, Math.max(input.limit, 0))
+  })
 
-    for (const drill of input.drills) {
-      if (picks.length >= input.limit) {
-        break
-      }
-
-      const word = input.words.find((candidate) => isFree(candidate, drill))
-
-      if (word === undefined) {
-        continue
-      }
-
-      picked.add(cardKey(word.id, drill))
-      picks.push({ word, drill })
-      progressed = true
-    }
-  }
-
-  return picks
-}
-
-/**
- * The cards of a deck session, up to `size`: every due card of the selected drills, most overdue first, then new cards
- * round-robin across the drills. A word can come once in each drill.
- */
 export const pickCards = (input: {
   readonly words: ReadonlyArray<StudyWord>
   readonly dueAt: ReadonlyMap<string, number>
   readonly drills: ReadonlyArray<Drill>
   readonly dueBefore: number
   readonly size: number
-}): Effect.Effect<Array<Pick>> => {
-  const due = dueCardsOf(input).slice(0, input.size).map(({ pick }) => pick)
-  const fresh = newCardsOf({
-    words: input.words,
-    dueAt: input.dueAt,
-    drills: input.drills,
-    limit: input.size - due.length
-  })
+}): Effect.Effect<Array<Pick>> =>
+  Effect.gen(function* () {
+    const due = dueCardsOf(input)
+      .slice(0, input.size)
+      .map(({ pick }) => pick)
 
-  return Effect.succeed([...due, ...fresh])
-}
+    const fresh = yield* newCardsOf({
+      words: input.words,
+      dueAt: input.dueAt,
+      drills: input.drills,
+      limit: input.size - due.length
+    })
+
+    return [...due, ...fresh]
+  })
 
 /** The cards of a Hard Words session, up to `size`: every hard card, due ones first, most overdue first. */
 export const pickHardCards = <T extends { readonly wordId: bigint; readonly drill: Drill; readonly due: number }>(input: {
