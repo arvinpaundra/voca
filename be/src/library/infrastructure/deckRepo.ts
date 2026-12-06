@@ -48,14 +48,19 @@ const DeckSummaryRow = Schema.Struct({
   ...DeckRow.fields,
   wordCount: Count,
   dueCount: Count,
-  sortTitle: Schema.String
+  sortTitle: Schema.String,
+  snoozed: Schema.Boolean
 })
 
 type DeckSummaryRowType = typeof DeckSummaryRow.Type
 
-/** The sort values of the last deck on a page: its order, a time or a count (`primary`), then the title and the slug. */
+/**
+ * The sort values of the last deck on a page: its order, whether it is snoozed, a time or a count (`primary`), then the
+ * title and the slug.
+ */
 const LibraryKeyset = Schema.Struct({
   order: Schema.String,
+  snoozed: Schema.Boolean,
   primary: Schema.Number,
   title: Schema.String,
   slug: Schema.String
@@ -63,19 +68,24 @@ const LibraryKeyset = Schema.Struct({
 
 type LibraryKeyset = typeof LibraryKeyset.Type
 
+const LibraryCursor = Schema.Struct({
+  ...LibraryKeyset.fields,
+  snoozed: Schema.BooleanFromBit
+})
+
 const LibraryKeysetRequest = Schema.NullOr(LibraryKeyset)
 
 const DeckOrderRequest = Schema.Literals(["newest", "recent", "title", "words", "due"])
 
 /** A cursor made for another order reads as the first page. */
 const decodeLibraryCursor = (cursor: string | null, order: DeckOrder): Option.Option<LibraryKeyset> => {
-  return Option.filter(decodeCursor(LibraryKeyset, cursor), (keyset) => keyset.order === order)
+  return Option.filter(decodeCursor(LibraryCursor, cursor), (keyset) => keyset.order === order)
 }
 
 const encodeLibraryCursor = (order: DeckOrder, row: DeckSummaryRowType): string => {
   const { primary, title } = sortKeyOf(order, row)
 
-  return encodeCursor({ order, primary, title, slug: row.slug })
+  return encodeCursor({ order, snoozed: row.snoozed ? 1 : 0, primary, title, slug: row.slug })
 }
 
 /** The value a row sorts by, as the cursor keeps it: a time, a count, or the title for the text sorts. */
@@ -246,11 +256,7 @@ export const DeckRepoLive = Layer.effect(
      * The rows after the cursor's deck in the order, as a condition on `page`, the derived table of the live decks with
      * their counts. Each order compares its sort value, then the title and the id, so no row repeats or is skipped.
      */
-    const afterKeyset = (order: DeckOrder, after: LibraryKeyset | null) => {
-      if (after === null) {
-        return sql`TRUE`
-      }
-
+    const afterInOrder = (order: DeckOrder, after: LibraryKeyset) => {
       const { primary, title, slug } = after
       // Ties break on the id, looked up from the slug: the id keeps the insertion order and never leaves the server.
       const id = sql`(SELECT a.id FROM decks a WHERE a.slug = ${slug})`
@@ -276,7 +282,17 @@ export const DeckRepoLive = Layer.effect(
       }
     }
 
-    const orderBy = (order: DeckOrder) => {
+    const afterKeyset = (order: DeckOrder, after: LibraryKeyset | null) => {
+      if (after === null) {
+        return sql`TRUE`
+      }
+
+      const { snoozed } = after
+
+      return sql`(page."snoozed" > ${snoozed} OR (page."snoozed" = ${snoozed} AND ${afterInOrder(order, after)}))`
+    }
+
+    const orderWithin = (order: DeckOrder) => {
       switch (order) {
         case "newest":
           return sql`page."createdAt" DESC, page.id::bigint DESC`
@@ -294,6 +310,8 @@ export const DeckRepoLive = Layer.effect(
           return sql`page."dueCount" DESC, page."sortTitle" ASC, page.id::bigint ASC`
       }
     }
+
+    const orderBy = (order: DeckOrder) => sql`page."snoozed" ASC, ${orderWithin(order)}`
 
     // The counts sit in the derived table, so the keyset and the order can name them.
     const listPageRows = SqlSchema.findAll({
@@ -319,7 +337,9 @@ export const DeckRepoLive = Layer.effect(
                  (SELECT count(*)::int FROM words w WHERE w.deck_id = d.id AND w.deleted_at IS NULL) AS "wordCount",
                  (SELECT count(*)::int FROM cards c JOIN words w ON w.id = c.word_id
                    WHERE w.deck_id = d.id AND w.deleted_at IS NULL AND c.learner_id = d.owner_id
-                     AND c.deleted_at IS NULL AND c.due <= ${new Date(now)}) AS "dueCount"
+                     AND c.deleted_at IS NULL AND c.due <= ${new Date(now)}) AS "dueCount",
+                 (d.snoozed_at IS NOT NULL
+                   AND (d.snoozed_until IS NULL OR d.snoozed_until > ${new Date(now)})) AS "snoozed"
           FROM decks d
           WHERE d.owner_id = ${learnerId} AND d.deleted_at IS NULL
             AND (${q}::text IS NULL OR strpos(lower(d.title), ${q}::text) > 0)
@@ -497,8 +517,6 @@ export const DeckRepoLive = Layer.effect(
     return DeckRepo.of({
       listPage: (learnerId, query: OwnedDeckQuery, now) =>
         Effect.gen(function* () {
-          yield* Effect.die("not implemented: SL")
-
           // One extra row tells whether a next page exists.
           const rows = yield* listPageRows({
             learnerId,
