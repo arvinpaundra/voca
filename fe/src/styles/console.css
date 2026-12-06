@@ -762,6 +762,13 @@ dl.kpis, dl.kpis dd, .deck-stats-strip dd, .deck-stats-strip dl { margin: 0; }
 .backlog b { font-weight: 600; }
 .backlog a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .backlog a:hover { text-decoration-thickness: 2px; }
+.backlog .art { display: none; }
+.backlog .art svg { display: block; width: 100%; height: 100%; }
+@media (min-width: 1024px) {
+  .backlog { min-height: 128px; overflow: hidden; }
+  .backlog .txt { flex: 0 1 auto; max-width: 420px; }
+  .backlog .art { display: block; flex: 1 1 0; min-width: 0; align-self: stretch; margin: -12px -14px -12px 0; }
+}
 .facts { display: grid; }
 .facts .legend { justify-content: space-between; flex-wrap: nowrap; padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--small); }
 .facts .legend .none { color: var(--muted); font-weight: 400; }

@@ -8,9 +8,9 @@ import { ErrorState } from "../../components/ErrorState";
 import { Skeleton } from "../../components/Skeleton";
 import type { Loadable } from "./dashboardModel";
 
-const shownDecks = (_decks: readonly DeckSummary[]): readonly DeckSummary[] => {
-  throw new Error("not implemented: BA");
-};
+const SHOWN_DECKS = 3;
+
+const shownDecks = (decks: readonly DeckSummary[]): readonly DeckSummary[] => decks.slice(0, SHOWN_DECKS);
 
 export function DecksSection({ state }: { state: Loadable<readonly DeckSummary[]> }) {
   if (state.kind === "loading") return <Skeleton label="Loading decks" rows={4} />;
