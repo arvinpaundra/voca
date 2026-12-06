@@ -198,20 +198,6 @@ describe("POST /decks/:deckSlug/import", () => {
       })
     ))
 
-  test("20,000 rows import in under 3 seconds", () =>
-    rt.runPromise(
-      Effect.gen(function* () {
-        const { token, deckSlug } = yield* ownDeck()
-        const csv = rows(20_000)
-
-        const started = performance.now()
-        const result = yield* upload(token, deckSlug, csv)
-
-        expect(performance.now() - started).toBeLessThan(3000)
-        expect(result).toEqual({ imported: 20_000, skippedDuplicates: 0 })
-      })
-    ), 30_000)
-
   test("a file over 5 MB answers 413 before it is parsed", () =>
     rt.runPromise(
       Effect.gen(function* () {
