@@ -2,18 +2,19 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 import type { Drill, Mode, Question } from "@voca/contract"
 import { at, call, makeIdentityRuntime } from "./identity.ts"
-import { seedCard, seedDeck, signedIn, type NewWord } from "./seed.ts"
+import { seedCard, seedDeck, signedIn, type NewWord, type SeededWord } from "./seed.ts"
 import { resetDb } from "./setup.ts"
 
 // Hard mode over HTTP: the options are the most similar words of the deck instead of random ones.
-// Each deck is seeded as a cluster of look-alike words first (the session picks the first new words
-// it finds, so every prompt is a cluster word) followed by words that resemble nothing.
+// Each deck is seeded as a cluster of look-alike words first, followed by words that resemble nothing.
 
 const rt = makeIdentityRuntime()
 afterAll(() => rt.dispose())
 beforeEach(() => rt.runPromise(Effect.andThen(resetDb, at("2026-11-14T00:00:00Z"))))
 
 const DUE = "2026-11-13T04:00:00Z"
+
+const NOT_DUE = "2026-12-31T04:00:00Z"
 
 const unrelated: ReadonlyArray<NewWord> = [
   { term: "猫", meaning: "cat", reading: "ひら" },
@@ -75,6 +76,9 @@ const answerWrong = (token: string, sessionSlug: string, question: Question) => 
   )
 }
 
+const onlyClusterIsNew = (learnerId: bigint, others: ReadonlyArray<SeededWord>, drill: Drill = "term_meaning") =>
+  Effect.forEach(others, (word) => seedCard(learnerId, word.id, drill, { due: NOT_DUE }))
+
 /** The slugs of the options that are not the prompt itself. */
 const distractorsOf = (question: Question) =>
   question.options.map((option) => String(option.wordSlug)).filter((slug) => slug !== String(question.wordSlug))
@@ -101,6 +105,8 @@ describe("POST /sessions in hard mode", () => {
         const deck = yield* seedDeck(id, [...homophones, ...unrelated])
         const cluster = new Set(deck.words.slice(0, 7).map((word) => word.slug))
 
+        yield* onlyClusterIsNew(id, deck.words.slice(7))
+
         const session = yield* startDeck(token, deck.deckSlug, "hard")
 
         expect(session.questions).toHaveLength(7)
@@ -120,6 +126,8 @@ describe("POST /sessions in hard mode", () => {
         const { id, token } = yield* signedIn("ABCDEFGH")
         const deck = yield* seedDeck(id, [...lookAlikes, ...unrelated])
         const cluster = new Set(deck.words.slice(0, 7).map((word) => word.slug))
+
+        yield* onlyClusterIsNew(id, deck.words.slice(7))
 
         const session = yield* startDeck(token, deck.deckSlug, "hard")
 
@@ -152,6 +160,8 @@ describe("POST /sessions in hard mode", () => {
 
         const deck = yield* seedDeck(id, [...pinyin, ...far], { termLang: "zh" })
         const cluster = new Set(deck.words.slice(0, 7).map((word) => word.slug))
+
+        yield* onlyClusterIsNew(id, deck.words.slice(7))
 
         const session = yield* startDeck(token, deck.deckSlug, "hard")
 
@@ -186,6 +196,8 @@ describe("POST /sessions in hard mode", () => {
         const deck = yield* seedDeck(id, [...readings, ...termTwins])
         const cluster = new Set(deck.words.slice(0, 7).map((word) => word.slug))
 
+        yield* onlyClusterIsNew(id, deck.words.slice(7), "term_reading")
+
         const session = yield* startDeck(token, deck.deckSlug, "hard", ["term_reading"])
 
         expect(session.questions).toHaveLength(7)
@@ -218,6 +230,8 @@ describe("POST /sessions in hard mode", () => {
         const deck = yield* seedDeck(id, [...pair, ...others])
         const [life, lifespan] = deck.words
 
+        yield* onlyClusterIsNew(id, deck.words.slice(2))
+
         const session = yield* startDeck(token, deck.deckSlug, "hard")
 
         const ofLife = session.questions.find((question) => question.wordSlug === life!.slug)!
@@ -235,6 +249,8 @@ describe("POST /sessions in hard mode", () => {
         const { id, token } = yield* signedIn("ABCDEFGH")
         const deck = yield* seedDeck(id, [...homophones, ...unrelated])
         const cluster = new Set(deck.words.slice(0, 7).map((word) => word.slug))
+
+        yield* onlyClusterIsNew(id, deck.words.slice(7))
 
         const session = yield* startDeck(token, deck.deckSlug, "hard")
         const result = yield* answerWrong(token, String(session.slug), session.questions[0]!)
