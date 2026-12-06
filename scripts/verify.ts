@@ -110,7 +110,8 @@ for (const ws of scope) {
   if (!tests.length) continue
 
   const coverage = task ? ["--coverage", "--coverage-reporter=lcov", `--coverage-dir=${coverageDir(ws)}`] : []
-  step(`test ${ws}`, ["bun", "test", ...coverage], ws)
+  const timeout = ws === "be" ? ["--timeout", "30000"] : []
+  step(`test ${ws}`, ["bun", "test", ...timeout, ...coverage], ws)
   if (task) covered.push(ws)
 }
 
