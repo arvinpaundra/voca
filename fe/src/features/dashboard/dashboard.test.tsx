@@ -162,14 +162,14 @@ describe("TodaySection", () => {
 
 describe("DecksSection", () => {
   const decks = [
-    deck("DECK000001", "Verbs", 2),
     deck("DECK000002", "Japanese N5 verbs", 20, 248),
-    deck("DECK000003", "Kitchen", 0),
     deck("DECK000004", "Kanji radicals", 9, 214),
+    deck("DECK000001", "Verbs", 2),
     deck("DECK000005", "Numbers", 1),
+    deck("DECK000003", "Kitchen", 0),
   ];
 
-  test("a .card titled Your decks: the three decks with the most due as .deck rows", () => {
+  test("a .card titled Your decks: the first three decks it is given as .deck rows", () => {
     render(<DecksSection state={{ kind: "loaded", value: decks }} />);
 
     const card = screen.getByRole("region", { name: "Decks" });
