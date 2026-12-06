@@ -61,7 +61,7 @@ describe("one deck with a backlog", () => {
     expect(hint().classList.contains("alert")).toBe(true);
     expect(hint().classList.contains("alert-info")).toBe(true);
     expect(hint().firstElementChild?.tagName.toLowerCase()).toBe("svg");
-    expect(hint().lastElementChild).toBe(text());
+    expect(hint().firstElementChild?.nextElementSibling).toBe(text());
   });
 });
 
