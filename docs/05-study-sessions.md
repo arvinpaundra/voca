@@ -35,8 +35,8 @@ POST /sessions {scope, drills: DrillId[1..4], size, mode}
   ├─ 1. abandon the Learner's active Session (if any)
   ├─ 2. due  = Cards in scope with c.drill ∈ drills, due < studyDay.end;
   │            every due card (a word due in two drills brings both), most overdue first, LIMIT size
-  ├─ 3. new  = if |due| < size: round-robin over drills, words where applies(drill), no card in that
-  │            drill (anti-join, see 06); LIMIT size−|due| (FR-36, FR-39)
+  ├─ 3. new  = if |due| < size: shuffle every (word, drill) with drill ∈ drills, applies(drill), no
+  │            card in that drill (anti-join, see 06); LIMIT size−|due| (FR-36, FR-39, FR-40)
   ├─ 4. order = shuffle(due ++ new)                     (seeded Random → directions interleave)
   ├─ 5. for each (word, drill): attempt 1, prompt = word[drill.prompt],
   │        options = word + pickDistractors(word, pool(deck, drill), drill, mode), shown as word[drill.answer]

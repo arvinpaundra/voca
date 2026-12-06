@@ -92,7 +92,7 @@ Isolation:
   - The questions cover more than one drill.
   - No word appears in two drills.
   - A word with due cards in 2 drills is picked once, in its most overdue drill.
-  - New words are filled round-robin across drills.
+  - New cards are drawn at random from all of the deck's new cards in the selected drills.
   - A retry keeps its drill.
   - The review and card written for each answer use the question's drill.
 - **Errors:** `DrillNotAvailable` when none of the selected drills applies to any word in the scope. Soft-deleting a word soft-deletes its cards in every drill.

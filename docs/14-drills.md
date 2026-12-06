@@ -77,7 +77,7 @@ Mode   [Easy] [Hard]
 - **A word can appear once in each selected drill (FR-39).** The session size counts cards, the unit setup shows. FR-13's "picked once" rule is per card: the same word in the same drill only comes back as a retry. The cards are shuffled together, so a word's two directions can come in any order, back to back included (ADR 75).
 - **Selection** (given the selected drills D):
   1. **Due:** cards with `drill ∈ D` and `due < studyDay.end`, every one of them: a word due in several drills brings each card. Most overdue first, up to `size`.
-  2. **New:** fill the rest round-robin across D, taking the oldest applicable word that has no card in that drill and isn't already in the session in that drill. The daily new-card target does not limit it (FR-36).
+  2. **New:** fill the rest with cards drawn at random from every card of D the deck doesn't have yet (an applicable word with no card in that drill), each card at most once; the deck's word order plays no part, and a word can come in several drills (FR-40). The daily new-card target does not limit it (FR-36).
   3. **Shuffle** the result, so directions are interleaved.
 - **A retry keeps its question's drill.**
 - The last selected set is remembered per deck in `localStorage` (`voca.drills.<deckSlug>`), as a per-device preference.
