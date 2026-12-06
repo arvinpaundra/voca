@@ -10,7 +10,7 @@ spec:
   storageClassName: local-path
   resources:
     requests:
-      storage: 1Gi
+      storage: 128Mi
 ---
 apiVersion: apps/v1
 kind: Deployment

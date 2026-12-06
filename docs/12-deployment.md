@@ -57,7 +57,7 @@ The node `mio-vnc` is **arm64**. The release builds the image on GitHub's `ubunt
 | `service.yaml` | ClusterIP 80 → 8000 |
 | `ingress.yaml` | Traefik, external-dns with Cloudflare proxying; host `${API_HOST}` (`voca-origin.arvinpaundra.xyz`) and target `${API_TARGET_IP}`, filled in by the release from GitHub variables. It is reached only by the Pages Function; browsers use `voca.arvinpaundra.xyz/api` |
 | `ratelimit.yaml` | A Traefik `Middleware` (`rateLimit`: average 10 req/s, burst 20, keyed on `X-Real-IP`) attached to the ingress |
-| `beanstalkd.yaml` | The import queue (ADR 61): a 1 Gi `local-path` PVC for the binlog, a 1-replica `Recreate` Deployment (`-b /data -f 1000`, TCP probes on 11300, UID 10001, read-only root), a ClusterIP Service `beanstalkd:11300`, and a NetworkPolicy that admits only `app=voca-api`. The API finds it through `BEANSTALKD_HOST=beanstalkd` in `deployment.yaml` |
+| `beanstalkd.yaml` | The import queue (ADR 61): a 128 Mi `local-path` PVC for the binlog, a 1-replica `Recreate` Deployment (`-b /data -f 1000`, TCP probes on 11300, UID 10001, read-only root), a ClusterIP Service `beanstalkd:11300`, and a NetworkPolicy that admits only `app=voca-api`. The API finds it through `BEANSTALKD_HOST=beanstalkd` in `deployment.yaml` |
 
 There is no Helm or Kustomize for 7 files.
 
