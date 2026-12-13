@@ -64,6 +64,8 @@ A deck is the grouping unit: a named, ordered collection of words in one term la
 
 ## FR-5 Community decks (M)
 
+**Changed by FR-42:** the author's name and photo come from their SSO account.
+
 - Decks are `private` by default. The owner can **publish** (make public) or **unpublish** a deck at any time.
 - Any Learner can browse public decks, search them by title, filter by language, and sort by newest or most forked.
 - Learners can preview up to 20 words of a public deck.
@@ -120,6 +122,8 @@ Layout on the word page:
 - Changing the timezone never moves stored due instants. It only changes which local day they fall on. Behavior across DST changes is defined in [04](04-scheduling.md).
 
 ## FR-10 Google sign-in & token refresh (M)
+
+**Changed by FR-42:** sign-in goes through the platform's SSO instead of Google, and signing out ends the SSO sign-in too.
 
 - Sign in with Google. The first sign-in creates the account, so there is no separate registration form.
 - The API issues an access token (15 min) and a refresh token (30 days, rotated on every use).
@@ -270,6 +274,8 @@ Sometimes a Learner wants to flip through a deck without the pressure of a grade
 - A flashcard run never changes any word's `due`, `stability` or `difficulty`, adds no review, and leaves the heatmap and streak unchanged.
 
 ## FR-22 Release (M)
+
+**Changed by FR-42:** the checklist registers Voca at the SSO and retires the Google OAuth client, and the owner runs a one-time script that links existing accounts.
 
 The owner needs to ship Voca to `voca.arvinpaundra.xyz`, and every later version, in one repeatable step. A broken build must never take down the working version. The first release also replaces the old Voca (the Go API at `vocaapi.arvinpaundra.dev`) and leaves nothing of it behind.
 
@@ -584,6 +590,8 @@ Extends FR-1, FR-7 and FR-17. The setting "New words per day" counts cards, one 
 
 ## FR-37 Delete account (S)
 
+**Changed by FR-42:** deleting unlinks the SSO account, which stays, and the confirmation's list changes.
+
 Extends FR-2, FR-5 and FR-10. A Learner who wants to leave Voca has no way to do it: their name, email and photo stay stored, and their public decks keep showing their name in Community. A Learner can delete their own account. What identifies them is removed, and what other Learners hold stays theirs.
 
 - Settings ends with a **Danger zone** card holding one row: "Delete account", help "Deletes your decks and signs you out everywhere. This can't be undone.", and a danger button "Delete account".
@@ -706,6 +714,78 @@ Extends FR-19, FR-20 and FR-31. On a large screen the backlog hint is a short co
 - On the dashboard, with the same decks A, B and C, My decks lists B, C, A. With 20 unsnoozed and 5 snoozed decks, the snoozed decks appear only after the last unsnoozed deck, across "Load more".
 - After unsnoozing A and reloading, A is first under Most due.
 - A deck whose timed snooze ended yesterday sorts with the unsnoozed decks.
+
+## FR-42 Sign in with the platform's single sign-on (M)
+
+Extends FR-5, FR-10, FR-22 and FR-37. Voca runs its own Google sign-in and keeps its own record of each Learner's name, email and photo. The platform now has one sign-in for every app (the SSO, `sso.arvinpaundra.xyz`). Learners should sign in there, once for every app, and the SSO should own who they are: Voca knows an account by the ID the SSO gives it and only shows the profile it gets from there. Decks, words, settings and study sessions work as before.
+
+**Needs first:** the SSO lets a registered app ask, server to server, for the current name, email and photo of accounts that have signed in to that app, several at once. The SSO doesn't offer this today, so it is a requirement on the SSO and its SDK, built and released before this one.
+
+**FR-10 Sign-in**
+- Voca signs people in only through the SSO. Signing in with Google directly from Voca is gone; the SSO offers Google and email with a password.
+- The sign-in page keeps its layout. Its title is "Welcome", its text "You sign in on our single sign-on page, with one account for every app. New here? Create your account there." Its one button, "Continue", opens the SSO and reads "Redirecting…", disabled, until the browser leaves. If the SSO can't be opened, the page shows "Could not start sign-in. Please try again." and the button works again.
+- A person already signed in at the SSO who presses "Continue" returns to Voca signed in, with no form.
+- On return, Voca shows "Signing you in…", then the Dashboard. Any failure, a cancelled sign-in included, shows "Sign-in failed", "Could not complete sign-in. Please try again." and "Try again", which opens the sign-in page.
+- The first sign-in creates the Learner with default settings and the browser's timezone, as today.
+- Voca's own session rules are unchanged: a 15-minute access token, a 30-day refresh token rotated on every use, theft detection, no cookies, and a reload that keeps the Learner signed in (FR-24).
+
+**FR-10 Sign-out**
+- "Sign out" in Voca also ends the sign-in at the SSO, which signs the Learner out of every app used in that browser. Voca asks for no confirmation, and the browser ends on the SSO's own "You're signed out" page.
+- If the SSO can't be reached, the Learner is still signed out of Voca and lands on the sign-in page.
+- When the Learner signs out at the SSO or from another app, Voca's session from that sign-in ends too, at the latest when its access token expires (15 minutes). Sessions from sign-ins in other browsers go on.
+
+**Name, email and photo**
+- They belong to the SSO account. Voca asks the SSO for them when it needs to show them, never stores them in its database, and never lets the Learner change them. A change at the SSO shows in Voca within 5 minutes.
+- The Learner's own name, email and photo show where they do today: the sidebar, the phone's top bar, the Dashboard's greeting and Settings.
+- Community (FR-5) shows each deck's author, name and photo, as today. An author's email is never shown or returned to anyone else.
+- In Settings, the line under the name reads "<email> · Signed in with single sign-on", with "Signing out also signs you out of the other apps in this browser." below it.
+- "Sign out" in the Profile card is a red outlined button: red text and border on white, with a light red background on hover. The filled red button stays for "Delete account" only. "Manage account" keeps the neutral outline.
+- Profile card layout: wider than 640 px, the photo, the text and the two buttons sit in one row, with the buttons at the right edge. At 640 px and narrower they stack: the photo beside the name, with the email and "Signed in with single sign-on" each on its own line and no "·"; then the signing-out sentence across the card; then "Manage account" and "Sign out" side by side, equally wide, filling the card. A long name or email wraps inside the card.
+- Changing the name, email or photo happens on the SSO's own page, never in Voca. The Profile card has a "Manage account" button next to "Sign out"; it opens the SSO's account page in the same tab. It is there even when the SSO can't be reached. What can be changed there is up to the SSO: today that page only shows the account, and editing is coming.
+- When the SSO can't be reached, or no longer knows the account, everything else in Voca still works:
+  - The sidebar shows "Your account" with no email line, the greeting has no name ("Good evening"), and Settings shows "Your account" and "Signed in with single sign-on".
+  - A Community deck's author reads "Unknown author". The deck can still be previewed and forked.
+  - A photo that is missing shows the first letter of the name shown, as today.
+  - In the Danger zone, "Delete account" is disabled and its help reads "Can’t delete your account right now. Try again in a few minutes."
+
+**FR-37 Delete account**
+- Deleting removes the Learner's Voca account and unlinks it from the SSO account, which stays, as does its sign-in there.
+- The confirmation works as before, the typed email included. Its list reads: "Your decks and their words are deleted, including the ones you published to Community.", "Copies other learners forked from your decks stay theirs.", "You’re signed out of Voca on every device.", "Your single sign-on account stays as it is.", "Signing in again starts a new, empty account."
+
+**Existing accounts**
+- The owner moves existing accounts with a one-time script. Each person first creates their SSO account with the email they use in Voca. The script then links every Voca account to the SSO account with the same confirmed email, ignoring letter case.
+- A linked account keeps its decks, words, study history, settings and published decks, and its stored name, email, photo and Google ID are erased. Until its owner first signs in through the SSO, its Community decks read "Unknown author".
+- The script first runs as a preview that changes nothing. Both runs list which accounts are linked and which aren't, with the reason: no SSO account, or an email that isn't confirmed.
+- An account that isn't linked stays untouched, and the script can be run again for it later. If that person has meanwhile signed in and got a new Voca account, the old one replaces it when the new one has no decks; otherwise the script lists it as "already has decks" and changes nothing.
+- The release that brings this signs every Learner out of Voca once.
+
+**FR-22 Release**
+- The release checklist gains the one-time steps the owner does: register Voca at the SSO with its name, logo, return addresses (production and local) and sign-out notice address, and store the SSO's credentials as GitHub secrets. It then runs the account script, preview first. After the release works, delete the old Google OAuth client and its secrets.
+
+- **Won't:** a sign-in form inside Voca, signing people in without pressing "Continue", editing the name, email or photo from Voca, matching existing accounts by email when someone signs in (only the owner's script does), deleting the SSO account from Voca, reacting when a Learner removes Voca from their SSO account (the SSO doesn't offer that yet).
+
+**Acceptance**
+- The sign-in page shows the title, text and button above, word for word, and nothing mentions Google.
+- "Continue" opens the SSO; after signing in there, the browser is on the Dashboard.
+- Pressing "Continue" while signed in at the SSO opens the Dashboard with no form.
+- When the SSO can't be reached, "Continue" shows "Could not start sign-in. Please try again." and can be pressed again.
+- Returning with a cancelled, expired, already used or tampered sign-in shows "Sign-in failed" and its message, and no one is signed in.
+- A first sign-in returns a Learner with a new slug, no decks and default settings. Signing in again with the same SSO account returns the same slug, also after its email at the SSO changed.
+- With the SSO unreachable, "Sign out" still signs out of Voca and lands on the sign-in page.
+- After a genuine sign-out notice from the SSO, the refresh token from that sign-in gets 401 and one from another browser still works. A forged or repeated notice ends no session.
+- After a sign-in, the sidebar, the Dashboard's greeting and Settings show the SSO account's name, email and photo as they do today, also after a reload. Settings shows the two lines above, word for word.
+- At 390 px and 320 px, the Profile card's two buttons are on one line, equally wide, with their outer edges on the card's content edges, and nothing overflows the card, also with a 60-character email.
+- "Manage account" in Settings opens the SSO's account page in the same tab. Voca has no field to change the name, email or photo.
+- The delete confirmation shows the list above, word for word, and still asks for the Learner's email.
+- "Sign out" removes both tokens and ends on the SSO's "You're signed out" page. Opening Voca then shows its sign-in page, and "Continue" the SSO's sign-in form.
+- After a sign-in, Voca's database holds the SSO's ID and no name, email, photo URL or Google ID; no API response to another Learner holds an email.
+- A published deck shows its author's current name and photo in the Community list and in its preview. Five minutes after the name changed at the SSO, both show the new name, without the author signing in again.
+- With the SSO unreachable, a signed-in Learner can still open the Dashboard, study, and browse, preview and fork Community decks; the sidebar, greeting, Settings, authors and Danger zone show the texts above, word for word.
+- After a delete, the stored account holds no SSO ID, the SSO account still signs in to its other apps, and signing in to Voca again returns a Learner with a new slug, no decks and default settings.
+- The script's preview changes nothing and lists the same accounts the real run links.
+- After the script, a Learner whose SSO email is confirmed and matches in other letter case signs in to their old account: same slug, decks, progress and settings. An unconfirmed match and an account with no match are listed and unchanged.
+- Running the script twice changes nothing the second time. Run again after a late sign-up, it links that account, replacing a new account with no decks and leaving one with decks alone.
+- An access or refresh token from before the release gets 401 after it.
 
 ## Extra ideas (not in your list)
 
