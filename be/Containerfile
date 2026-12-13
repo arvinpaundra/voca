@@ -1,11 +1,11 @@
 FROM oven/bun:1.3-alpine AS build
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json bun.lock .npmrc ./
 COPY contract/package.json contract/
 COPY be/package.json be/
 # Only be's dependencies are installed, but the root workspace list needs every member's manifest.
 COPY fe/package.json fe/
-RUN bun install --frozen-lockfile --production --filter @voca/be
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc bun install --frozen-lockfile --production --filter @voca/be
 COPY contract contract
 COPY be be
 RUN bun build be/src/main.ts --compile --minify --target=bun-linux-arm64-musl --outfile /voca-api

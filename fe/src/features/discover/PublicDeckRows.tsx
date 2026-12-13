@@ -41,7 +41,7 @@ export function PublicDeckRows({
               </div>
 
               <div className="author">
-                <Avatar name={deck.owner.name} src={deck.owner.avatarUrl} />
+                <Avatar name={deck.owner.name ?? ""} src={deck.owner.avatarUrl} />
                 {deck.owner.name}
               </div>
 

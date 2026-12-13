@@ -6,6 +6,7 @@ import { SqlClient } from "effect/sql"
 import { TestClock } from "effect/testing"
 import { Authorization, VocaApi } from "@voca/contract"
 import { type GoogleProfile, GoogleOAuth, GoogleSignInFailed } from "../src/identity/application/ports.ts"
+import { Profiles, SingleSignOn } from "../src/identity/application/ssoPorts.ts"
 import { AuthHandlers } from "../src/identity/http/auth.ts"
 import { AuthorizationLive } from "../src/identity/http/authorization.ts"
 import { MeHandlers } from "../src/identity/http/me.ts"
@@ -43,6 +44,33 @@ export const googleStub = (byCode: Record<string, GoogleProfile>) =>
     })
   )
 
+const SEEDED_SUBJECT = "sso-"
+
+export const ssoStub: Layer.Layer<SingleSignOn | Profiles> = Layer.mergeAll(
+  Layer.succeed(
+    SingleSignOn,
+    SingleSignOn.of({
+      start: Effect.die("ssoStub: start"),
+      complete: () => Effect.die("ssoStub: complete"),
+      signOutUrl: () => Effect.die("ssoStub: signOutUrl"),
+      verifyNotice: () => Effect.die("ssoStub: verifyNotice")
+    })
+  ),
+  Layer.succeed(
+    Profiles,
+    Profiles.of({
+      of: (subjects) =>
+        Effect.succeed(
+          new Map(
+            subjects
+              .filter((subject) => subject.startsWith(SEEDED_SUBJECT))
+              .map((subject) => [subject, { name: `Learner ${subject.slice(SEEDED_SUBJECT.length)}`, avatarUrl: null }])
+          )
+        )
+    })
+  )
+)
+
 /** The test beanstalkd (preload.ts), on a tube of its own so one file's worker never takes another's jobs. */
 export const testBeanstalk = (name: string): ImportsOptions => ({
   host: process.env.TEST_BEANSTALKD_HOST ?? "127.0.0.1",
@@ -51,7 +79,7 @@ export const testBeanstalk = (name: string): ImportsOptions => ({
 })
 
 /** `imports`: the beanstalkd tube for the imports worker; by default a fresh one. */
-export const makeIdentityRuntime = (google = googleStub({}), options: { readonly imports?: ImportsOptions } = {}) => {
+export const makeIdentityRuntime = (google = googleStub({}), options: { readonly imports?: ImportsOptions; readonly sso?: Layer.Layer<SingleSignOn | Profiles> } = {}) => {
   const infra = Layer.mergeAll(
     LearnerRepoLive,
     RefreshTokensLive,
@@ -62,7 +90,8 @@ export const makeIdentityRuntime = (google = googleStub({}), options: { readonly
     LearnerLibraryLive.pipe(Layer.provide(Layer.mergeAll(DeckRepoLive, WordRepoLive))),
     StudyLive,
     InsightLive,
-    google
+    google,
+    options.sso ?? ssoStub
   ).pipe(Layer.provideMerge(TestLayer))
 
   // Every group of the contract needs its handlers, so the imports worker always runs, on a tube of this file's own.
@@ -104,9 +133,9 @@ export const seedLearner = (slug: string, googleSub = `sub-${slug}`) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     const [row] = yield* sql<{ readonly id: string }>`
-      INSERT INTO learners (slug, google_sub, email, name, avatar_url, timezone, day_start_hour, desired_retention,
+      INSERT INTO learners (slug, google_sub, sso_sub, email, name, avatar_url, timezone, day_start_hour, desired_retention,
         new_per_day, default_session_size, default_mode, created_at)
-      VALUES (${slug}, ${googleSub}, ${slug.toLowerCase() + "@example.com"}, ${"Learner " + slug}, NULL, 'UTC', 4, 0.9, 20, 10, 'easy',
+      VALUES (${slug}, ${googleSub}, ${SEEDED_SUBJECT + slug}, ${slug.toLowerCase() + "@example.com"}, ${"Learner " + slug}, NULL, 'UTC', 4, 0.9, 20, 10, 'easy',
         '2026-11-01T00:00:00Z')
       RETURNING id::text AS id`
     return BigInt(row!.id)

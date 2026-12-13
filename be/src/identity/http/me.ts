@@ -4,6 +4,7 @@ import { NotFound, VocaApi } from "@voca/contract"
 import { deleteAccount } from "../application/deleteAccount.ts"
 import { getMe } from "../application/getMe.ts"
 import type { LearnerLibrary, LearnerRepo, RefreshTokens } from "../application/ports.ts"
+import type { Profiles } from "../application/ssoPorts.ts"
 import { updateSettings } from "../application/updateSettings.ts"
 import { toLearner } from "../domain/learner.ts"
 import type { Transaction } from "../../shared/transaction.ts"
@@ -13,7 +14,7 @@ export const MeHandlers = HttpApiBuilder.group(
   "me",
   Effect.fn(function* (handlers) {
     // Handlers run per request: capture the ports once here (not inside each handler) and provide them to the use case.
-    const ports = yield* Effect.context<LearnerRepo | LearnerLibrary | RefreshTokens | Transaction>()
+    const ports = yield* Effect.context<LearnerRepo | LearnerLibrary | RefreshTokens | Transaction | Profiles>()
     return handlers.handleAll({
       get: () =>
         getMe.pipe(

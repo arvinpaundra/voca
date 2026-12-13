@@ -53,7 +53,7 @@ export function DashboardPage() {
 
   const now = DateTime.nowUnsafe();
   const { timezone, dayStartHour } = learner.value.settings;
-  const firstName = learner.value.name.trim().split(/\s+/)[0] ?? learner.value.name;
+  const firstName = learner.value.name?.trim().split(/\s+/)[0] ?? "";
 
   return (
     <>

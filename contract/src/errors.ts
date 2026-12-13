@@ -9,6 +9,12 @@ const fields = { message: Schema.String }
 
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()("Unauthorized", fields, { httpApiStatus: 401 }) {}
 
+export class SsoUnavailable extends Schema.TaggedError<SsoUnavailable>()("SsoUnavailable", fields, { httpApiStatus: 503 }) {}
+
+export class LogoutNoticeInvalid extends Schema.TaggedError<LogoutNoticeInvalid>()(
+  "LogoutNoticeInvalid", fields, { httpApiStatus: 400 }
+) {}
+
 export class RefreshTokenInvalid extends Schema.TaggedError<RefreshTokenInvalid>()(
   "RefreshTokenInvalid", fields, { httpApiStatus: 401 }
 ) {}

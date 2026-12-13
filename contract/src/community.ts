@@ -14,7 +14,7 @@ export const PublicDeck = Schema.Struct({
   publishedAt: Instant,
   forkCount: Count,
   wordCount: Count,
-  owner: Schema.Struct({ name: Schema.String, avatarUrl: Schema.NullOr(Schema.String) }) // never the email
+  owner: Schema.Struct({ name: Schema.NullOr(Schema.String), avatarUrl: Schema.NullOr(Schema.String) }) // never the email
 })
 export type PublicDeck = typeof PublicDeck.Type
 

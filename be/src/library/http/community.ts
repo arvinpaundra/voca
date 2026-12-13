@@ -1,6 +1,7 @@
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { DeckNotPublic, NotFound, VocaApi } from "@voca/contract"
+import type { Profiles } from "../../identity/application/ssoPorts.ts"
 import { forkDeck, getPublicDeck, listPublicDecks } from "../application/community.ts"
 import type { DeckRepo } from "../application/deckRepo.ts"
 import type { WordRepo } from "../application/wordRepo.ts"
@@ -13,7 +14,7 @@ export const CommunityHandlers = HttpApiBuilder.group(
   VocaApi,
   "community",
   Effect.fn(function* (handlers) {
-    const ports = yield* Effect.context<DeckRepo | WordRepo | Transaction>()
+    const ports = yield* Effect.context<DeckRepo | WordRepo | Transaction | Profiles>()
 
     return handlers.handleAll({
       list: ({ query }) => listPublicDecks(query).pipe(Effect.provideContext(ports)),

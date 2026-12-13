@@ -48,9 +48,10 @@ Every entity the API exposes also has a **slug**. The slug is used everywhere ou
 CREATE TABLE learners (
   id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   slug                 text NOT NULL UNIQUE,                 -- 8 chars, Crockford base32
-  google_sub           text NOT NULL,
-  email                text NOT NULL,
-  name                 text NOT NULL,
+  sso_sub              text,                   -- the SSO's account ID (FR-42); NULL until linked and after a delete
+  google_sub           text,                   -- these four only on accounts not linked to the SSO yet
+  email                text,
+  name                 text,
   avatar_url           text,
   timezone             text NOT NULL,          -- IANA            (Timezone schema)
   day_start_hour       smallint NOT NULL,      -- 0..23           (DayStartHour schema)
@@ -63,11 +64,13 @@ CREATE TABLE learners (
 );
 -- race: two simultaneous first sign-ins of the same Google account
 CREATE UNIQUE INDEX learners_google_sub ON learners (google_sub) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX learners_sso_sub ON learners (sso_sub) WHERE deleted_at IS NULL;
 
 CREATE TABLE refresh_tokens (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   learner_id  bigint NOT NULL REFERENCES learners,
   family_id   uuid NOT NULL,
+  sso_sid     text,                      -- the SSO session of the sign-in; NULL is refused (ADR 77)
   token_hash  bytea NOT NULL UNIQUE,     -- lookup key; sha256 collisions are impossible in practice
   expires_at  timestamptz NOT NULL,
   used_at     timestamptz,
@@ -76,6 +79,7 @@ CREATE TABLE refresh_tokens (
 );
 CREATE INDEX ON refresh_tokens (family_id);
 CREATE INDEX ON refresh_tokens (expires_at);
+CREATE INDEX ON refresh_tokens (sso_sid);
 
 -- ───────────── Library ─────────────
 CREATE TABLE decks (
@@ -242,7 +246,7 @@ Each delete is one use case running in **one transaction**. Each step is an expl
 |---|---|
 | `deleteWord(wordId)` | 1. `UPDATE words SET deleted_at = now`<br>2. `UPDATE cards SET deleted_at = now WHERE word_id = $1` (all drills)<br>3. If the Learner's active session has a pending question for this word, abandon that session |
 | `deleteDeck(deckId)` | 1. `UPDATE decks SET deleted_at = now, visibility = 'private', published_at = NULL` (it disappears from Community)<br>2. `UPDATE words … WHERE deck_id = $1 AND deleted_at IS NULL`<br>3. `UPDATE cards … WHERE word_id IN (those words)`<br>4. Abandon any active session scoped to the deck, or one with pending questions from it |
-| `deleteAccount` (`DELETE /me`, FR-37) | 1. Soft-delete every live deck the Learner owns, each as `deleteDeck` does<br>2. Their `pending` import files: `status = 'failed'`, `content = NULL`<br>3. Revoke all their refresh tokens<br>4. One `UPDATE learners SET deleted_at = now, email = '', name = '', google_sub = '', avatar_url = NULL` |
+| `deleteAccount` (`DELETE /me`, FR-37) | 1. Soft-delete every live deck the Learner owns, each as `deleteDeck` does<br>2. Their `pending` import files: `status = 'failed'`, `content = NULL`<br>3. Revoke all their refresh tokens<br>4. One `UPDATE learners SET deleted_at = now, sso_sub = NULL, email = NULL, name = NULL, google_sub = NULL, avatar_url = NULL` |
 
 - **Logs stay intact.** `reviews` and `session_questions` are never touched. Analytics queries join `words` and filter `deleted_at IS NULL`, so history for deleted words simply stops showing.
 - **Forks:** `forked_from_id` keeps pointing at a deleted source deck, and the UI shows "forked from a deleted deck". Forked copies are unaffected.

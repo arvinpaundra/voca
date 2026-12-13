@@ -138,12 +138,12 @@ function SideUser({ learner, collapsed }: { learner: Learner; collapsed: boolean
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={collapsed ? learner.name : undefined}
-        title={collapsed ? learner.name : undefined}
+        aria-label={collapsed ? learner.name ?? "" : undefined}
+        title={collapsed ? learner.name ?? "" : undefined}
         style={collapsed ? { ...BARE_BUTTON, flex: "none" } : BARE_BUTTON}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar name={learner.name} src={learner.avatarUrl} tone="dark" />
+        <Avatar name={learner.name ?? ""} src={learner.avatarUrl} tone="dark" />
         {!collapsed && (
           <div style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
             {learner.name}
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Menu className="i i-lg" aria-hidden="true" />
           </IconButton>
           <Logo tone="dark" className="h-7" />
-          {learner !== null ? <Avatar name={learner.name} src={learner.avatarUrl} size="sm" tone="dark" /> : <span />}
+          {learner !== null ? <Avatar name={learner.name ?? ""} src={learner.avatarUrl} size="sm" tone="dark" /> : <span />}
         </div>
         <main className="main">
           <div className="content">{children}</div>

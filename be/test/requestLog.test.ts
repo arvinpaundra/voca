@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test"
 import { Layer, Logger, ManagedRuntime } from "effect"
 import { HttpRouter, HttpServer } from "effect/http"
 import { makeApiLayer } from "../src/app.ts"
-import { googleStub, TEST_SECRET, testBeanstalk } from "./identity.ts"
+import { googleStub, ssoStub, TEST_SECRET, testBeanstalk } from "./identity.ts"
 import { TestLayer } from "./layers.ts"
 
 // The served API with request logging on, every log line captured.
@@ -13,6 +13,7 @@ const rt = ManagedRuntime.make(TestLayer)
 const { handler, dispose } = HttpRouter.toWebHandler(
   makeApiLayer({ jwtSecret: TEST_SECRET, beanstalk: testBeanstalk("request-log") }).pipe(
     Layer.provide(googleStub({})),
+    Layer.provide(ssoStub),
     Layer.provide(TestLayer),
     Layer.provide(HttpServer.layerServices),
     Layer.merge(capture)

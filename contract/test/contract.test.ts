@@ -96,6 +96,7 @@ describe("endpoint inventory", () => {
   const expected = [
     "get /api/healthz",
     "post /api/auth/google", "post /api/auth/refresh", "post /api/auth/logout",
+    "post /api/auth/sso/start", "post /api/auth/sso", "post /api/auth/sso/sign-out", "post /api/auth/sso/logout-notice",
     "get /api/me", "patch /api/me/settings", "delete /api/me", "get /api/me/activity",
     "get /api/decks", "post /api/decks", "get /api/decks/{deckSlug}", "get /api/decks/{deckSlug}/drills", "get /api/decks/{deckSlug}/setup",
     "patch /api/decks/{deckSlug}", "delete /api/decks/{deckSlug}",
