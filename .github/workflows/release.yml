@@ -29,6 +29,7 @@ jobs:
           ref: refs/tags/${{ env.TAG }}
 
       - name: image
+        timeout-minutes: 10
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           echo "//npm.pkg.github.com/:_authToken=${{ github.token }}" > "$RUNNER_TEMP/npmrc"
@@ -112,6 +113,7 @@ jobs:
         run: echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> ~/.npmrc
 
       - run: bun install --frozen-lockfile
+        timeout-minutes: 2
 
       - name: build
         env:
