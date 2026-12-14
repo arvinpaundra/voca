@@ -110,7 +110,7 @@ jobs:
       - name: GitHub Packages
         env:
           PACKAGES_TOKEN: ${{ github.token }}
-        run: echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> ~/.npmrc
+        run: echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> "${XDG_CONFIG_HOME:-$HOME}/.npmrc"
 
       - run: bun install --frozen-lockfile
         timeout-minutes: 2

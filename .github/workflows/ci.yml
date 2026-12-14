@@ -26,14 +26,7 @@ jobs:
       - name: GitHub Packages
         env:
           PACKAGES_TOKEN: ${{ github.token }}
-        run: echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> ~/.npmrc
-      - name: GitHub Packages answers
-        env:
-          PACKAGES_TOKEN: ${{ github.token }}
-        run: |
-          url=$(grep -o 'https://npm.pkg.github.com/download[^"]*' bun.lock)
-          curl --max-time 20 -sS -o /tmp/answer -w '%{http_code}\n' -H "Authorization: Bearer $PACKAGES_TOKEN" "$url"
-          head -c 500 /tmp/answer
+        run: echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> "${XDG_CONFIG_HOME:-$HOME}/.npmrc"
       - run: bun install --frozen-lockfile
         timeout-minutes: 2
       # A task PR is one linked (GitHub's "closing issues": a closing keyword or the Development sidebar) to an issue
