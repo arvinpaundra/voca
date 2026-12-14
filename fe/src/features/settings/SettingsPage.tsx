@@ -45,7 +45,7 @@ function ProfileSection({ learner }: { learner: Learner }) {
   return (
     <SettingsSection title="Profile">
       <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-        <Avatar name={learner.name} src={learner.avatarUrl} size="lg" />
+        <Avatar name={learner.name ?? ""} src={learner.avatarUrl} size="lg" />
 
         <div>
           <b>{learner.name}</b>
@@ -252,7 +252,7 @@ export function SettingsPage() {
 
           <WordFontSection />
 
-          <DangerZoneSection email={learner.data.email} />
+          <DangerZoneSection email={learner.data.email ?? ""} />
         </div>
       )}
     </>

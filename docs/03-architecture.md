@@ -70,9 +70,9 @@ Ports have exactly one implementation each, defined as a `Context.Tag`. In Effec
 
 | Package | Why |
 |---|---|
-| `effect` 4.1.2 (exact pin) | Core runtime, Schema, DateTime, and in v4 also `effect/http-api`, `effect/http` (multipart), `effect/sql` (Migrator, transactions) |
-| `@effect/platform-bun` 4.1.2 | Bun HTTP server and runtime |
-| `@effect/sql-pg` 4.1.2 | Postgres driver and connection pool |
+| `effect` 4.1.6 (exact pin) | Core runtime, Schema, DateTime, and in v4 also `effect/http-api`, `effect/http` (multipart), `effect/sql` (Migrator, transactions) |
+| `@effect/platform-bun` 4.1.6 | Bun HTTP server and runtime |
+| `@effect/sql-pg` 4.1.6 | Postgres driver and connection pool |
 | `jose` | JWT sign and verify. It has zero dependencies and is audited; JWT handling is security code, so it is not hand-written |
 
 That is **5 runtime dependencies**. Not included: an ORM, Zod, express or hono, a CSV library (an RFC 4180 parser is about 50 lines with tests), date-fns or luxon (Effect `DateTime` covers this), and an FSRS library (the scheduler is about 150 lines in the core domain).
@@ -137,6 +137,8 @@ Environment variables are read through Effect `Config`, so a missing variable fa
 
 ```
 DATABASE_URL, JWT_SECRET (≥32 bytes, base64), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+SSO_CLIENT_SECRET, SSO_CLIENT_ID=voca, SSO_ISSUER=https://sso.arvinpaundra.xyz,
+SSO_REDIRECT_URI=https://voca.arvinpaundra.xyz/auth/callback (locally http://localhost:5173/auth/callback),
 PORT=8000, LOG_LEVEL=Info
 ```
 

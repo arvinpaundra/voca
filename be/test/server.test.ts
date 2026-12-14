@@ -4,7 +4,7 @@ import { HttpRouter, HttpServer } from "effect/http"
 import { makeApiLayer } from "../src/app.ts"
 import { TokenSigner } from "../src/identity/application/ports.ts"
 import { TokenSignerLive } from "../src/identity/infrastructure/tokenSigner.ts"
-import { googleStub, seedLearner, TEST_SECRET, testBeanstalk } from "./identity.ts"
+import { googleStub, ssoStub, seedLearner, TEST_SECRET, testBeanstalk } from "./identity.ts"
 import { TestLayer } from "./layers.ts"
 
 // The served API: real HTTP requests through the web handler that main.ts serves with Bun.
@@ -14,6 +14,7 @@ const rt = ManagedRuntime.make(Layer.mergeAll(TestLayer, TokenSignerLive(TEST_SE
 const { handler, dispose } = HttpRouter.toWebHandler(
   makeApiLayer({ jwtSecret: TEST_SECRET, beanstalk: testBeanstalk("server") }).pipe(
     Layer.provide(googleStub({})),
+    Layer.provide(ssoStub),
     Layer.provide(TestLayer),
     Layer.provide(HttpServer.layerServices)
   ),

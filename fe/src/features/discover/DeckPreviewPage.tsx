@@ -100,7 +100,7 @@ function PreviewBody({ deck, forking, forkError, onFork }: PreviewBodyProps) {
         meta={
           <>
             <span className="author">
-              <Avatar name={deck.owner.name} src={deck.owner.avatarUrl} />
+              <Avatar name={deck.owner.name ?? ""} src={deck.owner.avatarUrl} />
               {deck.owner.name}
             </span>
             <span className="dot"></span>

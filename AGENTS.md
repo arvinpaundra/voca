@@ -21,7 +21,7 @@ If the spec, the contract or a locked test looks wrong, **stop and report it**. 
 - Commit message: the header only, `type(scope): subject`. One logical change per commit. No attribution.
 - Never `--no-verify`, never plain `--force`, never push to `master`, never merge, never edit an issue, never commit `.env` or secrets. `.claude/hooks/guard.ts` refuses these; if it blocks you, report it.
 
-## Effect 4.1.2: don't trust your memory
+## Effect 4.1.6: don't trust your memory
 
 Names you remember from Effect 2/3 are often wrong (`Effect.catchAll` doesn't exist). Before using an API:
 1. Copy the pattern from the reference slice: `be/src/identity/**` and `be/test/me.test.ts`.

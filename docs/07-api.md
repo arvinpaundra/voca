@@ -18,13 +18,19 @@ Conventions:
 | Method | Path | Body → Response |
 |---|---|---|
 | POST | `/auth/google` | `{code, codeVerifier, redirectUri, timezone}` → `{accessToken, refreshToken, expiresIn, learner}` |
+| POST | `/auth/sso/start` | → `{url, transaction}`: where to send the browser, and the encrypted transaction to keep until it returns. `503 SsoUnavailable` when the SSO can't be reached (FR-42, ADR 76) |
+| POST | `/auth/sso` | `{callbackUrl, transaction, timezone}` → `{accessToken, refreshToken, expiresIn, learner, idToken, email}`; any failure is `401` |
+| POST | `/auth/sso/sign-out` | `{refreshToken, idToken \| null}` → `{url \| null}`: revokes the family; `url` is the SSO's sign-out page, `null` when the SSO can't be reached (ADR 77) |
+| POST | `/auth/sso/logout-notice` | form `logout_token` → `204`; called by the SSO. A forged or malformed one is `400 LogoutNoticeInvalid` |
 | POST | `/auth/refresh` | `{refreshToken}` → `{accessToken, refreshToken, expiresIn}` |
 | POST | `/auth/logout` | `{refreshToken}` → `204` |
 | GET | `/me` | → `Learner` (profile + settings) |
 | PATCH | `/me/settings` | `{timezone?, dayStartHour?, desiredRetention?, newPerDay?, defaultSessionSize?, defaultMode?}` → `Learner` |
 | DELETE | `/me` | → `204`. Deletes the account (FR-37, ADR 73): its decks, its tokens, and the name, email, photo and Google link |
 
-On `/auth/google`, `timezone` is used only when the account is created.
+`/auth/google` and `/auth/logout` go away at the end of FR-42. `Learner.name` is `null` when the SSO can't say who the Learner is (ADR 78).
+
+On `/auth/sso`, `timezone` is used only when the account is created.
 
 ## Library
 

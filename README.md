@@ -65,10 +65,17 @@ voca/
 
 Prerequisites: Bun, Podman (or Docker) for the test database, and a Google OAuth client.
 
+`@arvinpaundra/sso-sdk` comes from GitHub Packages, which asks for a token even for public packages. Once per machine, add one with the `read:packages` scope to `~/.npmrc`:
+
+```ini
+//npm.pkg.github.com/:_authToken=<token>
+```
+
 ```sh
 bun install
 
-# be/.env: DATABASE_URL, JWT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+# be/.env: DATABASE_URL, JWT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SSO_CLIENT_SECRET
+#          SSO_REDIRECT_URI=http://localhost:5173/auth/callback
 #          (optional: PORT=8000, BEANSTALKD_HOST/PORT for batch imports)
 # fe/.env: VITE_GOOGLE_CLIENT_ID   (see fe/.env.example)
 

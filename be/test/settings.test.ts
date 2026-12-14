@@ -15,6 +15,7 @@ import { TransactionLive } from "../src/shared/transaction.ts"
 import { DeckRepoLive } from "../src/library/infrastructure/deckRepo.ts"
 import { LearnerLibraryLive } from "../src/library/infrastructure/learnerLibrary.ts"
 import { WordRepoLive } from "../src/library/infrastructure/wordRepo.ts"
+import { ssoStub } from "./identity.ts"
 import { TestLayer } from "./layers.ts"
 import { resetDb } from "./setup.ts"
 
@@ -23,6 +24,7 @@ import { resetDb } from "./setup.ts"
 // Same harness as me.test.ts, the reference slice.
 
 const Infra = Layer.mergeAll(
+  ssoStub,
   LearnerRepoLive,
   RefreshTokensLive,
   TransactionLive,
@@ -50,9 +52,9 @@ const DEFAULTS = {
 const seed = (slug: string) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    yield* sql`INSERT INTO learners (slug, google_sub, email, name, avatar_url, timezone, day_start_hour, desired_retention,
+    yield* sql`INSERT INTO learners (slug, google_sub, sso_sub, email, name, avatar_url, timezone, day_start_hour, desired_retention,
         new_per_day, default_session_size, default_mode, created_at)
-      VALUES (${slug}, ${"sub-" + slug}, ${slug.toLowerCase() + "@example.com"}, ${"Learner " + slug}, NULL, 'Asia/Jakarta', 4, 0.9, 20, 10, 'easy',
+      VALUES (${slug}, ${"sub-" + slug}, ${"sso-" + slug}, ${slug.toLowerCase() + "@example.com"}, ${"Learner " + slug}, NULL, 'Asia/Jakarta', 4, 0.9, 20, 10, 'easy',
         '2026-11-01T00:00:00Z')`
   })
 

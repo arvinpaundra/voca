@@ -1,38 +1,36 @@
 # 08 — Authentication
 
-## Flow: Google OAuth 2.0, Authorization Code + PKCE, no cookies
+## Flow: the platform's SSO, Authorization Code + PKCE, no cookies (FR-42, ADR 76)
 
 ```
-Browser (fe)                          API (be)                         Google
-  │ 1. generate code_verifier, state (sessionStorage)
-  │ 2. redirect ─────────────────────────────────────────────────────▶ /o/oauth2/v2/auth
-  │      ?client_id&redirect_uri=<fe>/auth/callback&response_type=code
-  │      &scope=openid email profile&code_challenge(S256)&state
-  │ 3. ◀──────────────────────── redirect /auth/callback?code&state ──
-  │    check state matches
-  │ 4. POST /auth/google {code, codeVerifier, redirectUri, timezone} ─▶
-  │                                     5. POST oauth2.googleapis.com/token ─▶
-  │                                        (code, verifier, client_secret)
-  │                                     ◀── { id_token, … } ───────────────────
-  │                                     6. decode id_token; check iss, aud = CLIENT_ID,
-  │                                        exp, email_verified
-  │                                     7. upsert learner by google_sub
-  │                                     8. issue access JWT + new refresh family
-  │ ◀── {accessToken, refreshToken, expiresIn, learner} ──
+Browser (fe)                              API (be, sso-sdk)                     SSO
+  │ 1. POST /auth/sso/start ───────────────▶ discovery ───────────────────────────▶
+  │ ◀── {url, transaction (encrypted)} ──────  (2 s; unreachable → 503)
+  │ 2. keep the transaction in sessionStorage, go to url ─────────────────────────▶ sign-in
+  │ 3. ◀──────────────── redirect /auth/callback?code&state ───────────────────────
+  │ 4. POST /auth/sso {callbackUrl, transaction, timezone} ─▶
+  │                                        5. decrypt, check state, POST /oauth/token ─▶
+  │                                        6. check the ID token's signature and claims
+  │                                        7. upsert the Learner by sso_sub
+  │                                        8. issue access JWT + new family with the SSO's sid
+  │ ◀── {accessToken, refreshToken, expiresIn, learner, idToken, email} ──
 ```
 
-- **Why the backend exchanges the code:** the Google client secret stays on the server, and only `openid email profile` is requested. The Google access token is thrown away; Voca never calls Google APIs on the user's behalf.
-- **ID token signature (step 6):** OIDC Core §3.1.3.7 allows TLS server validation to replace signature checking when the ID token comes directly from the token endpoint over TLS. Voca still checks `iss`, `aud`, `exp`, and `email_verified`. This avoids fetching Google's JWKS.
-- **Registration is the first sign-in.** There is no separate signup.
+- The client secret and the PKCE verifier stay on the server: the browser only holds the encrypted transaction, valid for 30 minutes.
+- **Registration is the first sign-in.** There is no separate signup in Voca.
+- **Sign-out** revokes the family, then sends the browser to the SSO's sign-out page with the ID token as the hint, or to `/login` when the SSO can't be reached (ADR 77).
+- **Logout notice:** the SSO POSTs a signed `logout_token` to `/api/auth/sso/logout-notice`; every token of that SSO session is revoked. An access token already out lives its 15 minutes at most.
+- **Profiles:** the name and photo come from the SSO on request, cached for 1 minute, and are never stored (ADR 78).
+- `POST /auth/google` is the old flow, removed at the end of FR-42.
 
 ## Tokens
 
 | | Access token | Refresh token |
 |---|---|---|
 | Format | JWT, HS256, signed with `jose` | 32 random bytes, base64url. Opaque, not a JWT |
-| Claims | `sub` (the learner's 8-character slug; JWTs are readable, so the internal ID is never placed in one), `iat`, `exp`, `iss: "voca"`, `aud: "voca-web"` | — |
+| Claims | `sub` (the learner's 8-character slug; JWTs are readable, so the internal ID is never placed in one), `iat`, `exp`, `iss: "voca"`, `aud: "voca-web-sso"` | — |
 | Lifetime | 15 min | 30 days, sliding (renewed on every rotation) |
-| Stored by the server | Nothing (stateless) | `sha256(token)`, `family_id`, `expires_at`, `used_at`, `revoked_at` |
+| Stored by the server | Nothing (stateless) | `sha256(token)`, `family_id`, `sso_sid`, `expires_at`, `used_at`, `revoked_at` |
 | Stored by the client | `localStorage`, with its expiry, so a reload reuses it until it expires | `localStorage` |
 | Sent as | `Authorization: Bearer` | JSON body to `/auth/refresh` |
 
@@ -51,7 +49,7 @@ PASETO v4 is a cleaner format with no algorithm choice to get wrong. However, Ja
 ```
 POST /auth/refresh {refreshToken}
   row = SELECT … WHERE token_hash = sha256(token) FOR UPDATE
-  ├─ none / expired / revoked          → 401 RefreshTokenInvalid
+  ├─ none / expired / revoked / no SSO session → 401 RefreshTokenInvalid
   ├─ row.used_at IS NOT NULL (reuse!)  → UPDATE … SET revoked_at = now() WHERE family_id = row.family_id
   │                                      → 401 RefreshTokenInvalid   (attacker or victim both forced to re-login)
   └─ ok → UPDATE row SET used_at = now();
@@ -61,6 +59,7 @@ POST /auth/refresh {refreshToken}
 
 - **Concurrent refreshes from several tabs:** without coordination, two tabs would refresh with the same token and trigger reuse detection. The frontend prevents this with the native **Web Locks API**: `navigator.locks.request("voca-refresh", …)`. Only one tab refreshes at a time. The others then read the new token from `localStorage` and receive a `storage` event.
 - **Logout** revokes the token's family.
+- The browser also keeps the SSO's ID token (`voca.idToken`) and the Learner's own email (`voca.email`) in `localStorage`, cleared with the tokens.
 - **Purge:** `DELETE FROM refresh_tokens WHERE expires_at < now() - interval '7 days'`, run on boot and every 24 hours by an Effect `Schedule` inside the API process. No cron job is needed.
 
 ## Frontend handling

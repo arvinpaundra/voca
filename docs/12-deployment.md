@@ -52,7 +52,7 @@ The node `mio-vnc` is **arm64**. The release builds the image on GitHub's `ubunt
 | File | Content |
 |---|---|
 | `namespace.yaml` | `voca` |
-| `secret.yaml` | `voca-api` with `${DATABASE_URL}`, `${JWT_SECRET}`, `${GOOGLE_CLIENT_ID}`, `${GOOGLE_CLIENT_SECRET}` placeholders, filled in by the release with `envsubst` from GitHub secrets |
+| `secret.yaml` | `voca-api` with `${DATABASE_URL}`, `${JWT_SECRET}`, `${GOOGLE_CLIENT_ID}`, `${GOOGLE_CLIENT_SECRET}`, `${SSO_CLIENT_SECRET}` placeholders, filled in by the release with `envsubst` from GitHub secrets |
 | `deployment.yaml` | 1 replica, rolling (below); resources `requests: 100m/128Mi`, `limits: 512Mi`; readiness and liveness probes on `GET /api/healthz`; `runAsNonRoot`, `readOnlyRootFilesystem` (with an `emptyDir` on `/tmp`); a 10 s `preStop` sleep. `IMAGE` and `RELEASE` are filled in by the release |
 | `service.yaml` | ClusterIP 80 → 8000 |
 | `ingress.yaml` | Traefik, external-dns with Cloudflare proxying; host `${API_HOST}` (`voca-origin.arvinpaundra.xyz`) and target `${API_TARGET_IP}`, filled in by the release from GitHub variables. It is reached only by the Pages Function; browsers use `voca.arvinpaundra.xyz/api` |
@@ -95,6 +95,7 @@ Master is protected by the required `verify` check, so a master commit has alrea
 | `DATABASE_URL` | `postgres://voca:<password>@postgres-postgresql.database.svc.cluster.local:5432/voca`, set by the owner; the only place the `voca` role's password lives |
 | `JWT_SECRET` | at least 32 random bytes |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the Google OAuth client; the ID is also built into the web app |
+| `SSO_CLIENT_SECRET` | Voca's client secret at the SSO (below); the client ID is `voca` |
 | `CLOUDFLARE_API_TOKEN` | a token with *Cloudflare Pages: Edit* |
 | `CLOUDFLARE_ACCOUNT_ID` | the account that holds the Pages project |
 
@@ -131,3 +132,36 @@ One-time steps only the owner does, in order. Steps 2–4 cannot be undone, and 
    ```
 8. **Cloudflare Pages:** `bunx wrangler@4.20.0 pages project create voca --production-branch master`, then Pages → voca → Custom domains → add `voca.arvinpaundra.xyz`. The `voca-origin` record is created by external-dns from the ingress on the first release.
 9. **First release:** `git tag v1.0.0 origin/master && git push origin v1.0.0`. It migrates the fresh database itself. GHCR makes a new package private: if the migrate step times out on `ImagePullBackOff`, set *Packages → voca-api → Package settings → visibility* to Public and re-run the release.
+
+## Moving to the SSO (FR-42)
+
+One-time steps only the owner does, in order. Don't tag a release until FR-42's last pull request is merged.
+
+1. **A client secret:**
+   ```bash
+   SECRET=$(openssl rand -hex 32)
+   gh secret set SSO_CLIENT_SECRET --body "$SECRET"
+   printf %s "$SECRET" | shasum -a 256   # the hex for step 2
+   ```
+   Put the same secret in `be/.env` for local development, with `SSO_REDIRECT_URI=http://localhost:5173/auth/callback`.
+2. **Register Voca at the SSO:** `kubectl -n database exec -it postgres-postgresql-0 -- psql -U postgres -d sso`:
+   ```sql
+   INSERT INTO clients (client_id, name, logo_url, secret_hash, redirect_uris, post_logout_redirect_uris, backchannel_logout_uri, initiate_login_uri)
+   VALUES ('voca', 'Voca', 'https://voca.arvinpaundra.xyz/icon.svg', '<hex from step 1>',
+     '{https://voca.arvinpaundra.xyz/auth/callback,http://localhost:5173/auth/callback}', '{}',
+     'https://voca.arvinpaundra.xyz/api/auth/sso/logout-notice', 'https://voca.arvinpaundra.xyz/login');
+   ```
+3. **Existing people** create their SSO account with the email they use in Voca, and confirm it.
+4. **Release** as usual. Everyone is signed out of Voca once.
+5. **Link the accounts**, preview first. Nobody should sign in between steps 4 and 5; someone who does gets a new account, which the script replaces while it has no decks.
+   ```bash
+   kubectl -n database exec postgres-postgresql-0 -- psql -U postgres -d sso -At -c \
+     "SELECT coalesce(json_agg(json_build_object('subject', subject, 'email', email, 'confirmed', email_confirmed_at IS NOT NULL)), '[]') FROM accounts WHERE deleted_at IS NULL" \
+     > /tmp/sso-accounts.json
+
+   kubectl -n voca exec -i deploy/voca-api -- /voca-api link-accounts < /tmp/sso-accounts.json
+   kubectl -n voca exec -i deploy/voca-api -- /voca-api link-accounts --apply < /tmp/sso-accounts.json
+   rm /tmp/sso-accounts.json
+   ```
+   Run it again later for anyone it lists as not linked.
+6. **After it works:** delete the Google OAuth client in Google Cloud Console, then `gh secret delete GOOGLE_CLIENT_ID` and `gh secret delete GOOGLE_CLIENT_SECRET`.

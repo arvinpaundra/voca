@@ -46,6 +46,7 @@ export interface RefreshTokenRecord {
   readonly id: bigint
   readonly learnerId: bigint
   readonly familyId: string
+  readonly ssoSid: string | null
   readonly expiresAt: DateTime.Utc
   readonly usedAt: DateTime.Utc | null
   readonly revokedAt: DateTime.Utc | null
@@ -57,12 +58,13 @@ export interface RefreshTokenRecord {
  */
 export class RefreshTokens extends Context.Service<RefreshTokens, {
   /** A new token valid 30 days from now, in `familyId`, or in a new family when it is omitted. */
-  issue(learnerId: bigint, familyId?: string): Effect.Effect<{ readonly token: string; readonly familyId: string }>
+  issue(learnerId: bigint, familyId?: string, ssoSid?: string): Effect.Effect<{ readonly token: string; readonly familyId: string }>
   /** The row for this token, locked until the surrounding `Transaction` ends. None when the token is unknown. */
   findForUpdate(token: string): Effect.Effect<Option.Option<RefreshTokenRecord>>
   markUsed(id: bigint): Effect.Effect<void>
   /** Revokes every token of the family that isn't revoked yet. */
   revokeFamily(familyId: string): Effect.Effect<void>
+  revokeSsoSession(ssoSid: string): Effect.Effect<void>
   /** Revokes every token of the Learner that isn't revoked yet, whatever its family. */
   revokeAllOf(learnerId: bigint): Effect.Effect<void>
 }>()("voca/identity/RefreshTokens") {}

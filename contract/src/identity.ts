@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
-import { NotFound, RefreshTokenInvalid, Unauthorized } from "./errors.ts"
+import { LogoutNoticeInvalid, NotFound, RefreshTokenInvalid, SsoUnavailable, Unauthorized } from "./errors.ts"
 import { DayStartHour, DesiredRetention, Instant, Mode, NewPerDay, SessionSize, Timezone } from "./primitives.ts"
 import { LearnerSlug } from "./slug.ts"
 
@@ -18,8 +18,8 @@ export type LearnerSettings = typeof LearnerSettings.Type
 
 export const Learner = Schema.Struct({
   slug: LearnerSlug,
-  email: Schema.String,
-  name: Schema.String,
+  email: Schema.optionalKey(Schema.String),
+  name: Schema.NullOr(Schema.String),
   avatarUrl: Schema.NullOr(Schema.String),
   createdAt: Instant, // the frontend disables "previous month" on the activity heatmap before this
   settings: LearnerSettings
@@ -47,6 +47,36 @@ export const RefreshRequest = Schema.Struct({ refreshToken: RefreshToken })
 
 export const SignedIn = Schema.Struct({ ...AuthTokens.fields, learner: Learner })
 
+const SealedTransaction = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4096))
+
+const IdToken = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(8192))
+
+export const SsoStarted = Schema.Struct({ url: Schema.String, transaction: SealedTransaction })
+export type SsoStarted = typeof SsoStarted.Type
+
+export const SsoSignIn = Schema.Struct({
+  callbackUrl: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4096)),
+  transaction: SealedTransaction,
+  timezone: Timezone
+})
+export type SsoSignIn = typeof SsoSignIn.Type
+
+export const SsoSignedIn = Schema.Struct({
+  ...SignedIn.fields,
+  idToken: IdToken,
+  email: Schema.NullOr(Schema.String)
+})
+export type SsoSignedIn = typeof SsoSignedIn.Type
+
+export const SsoSignOut = Schema.Struct({
+  refreshToken: RefreshToken,
+  idToken: Schema.NullOr(IdToken)
+})
+
+export const SsoSignedOut = Schema.Struct({ url: Schema.NullOr(Schema.String) })
+
+export const LogoutNotice = Schema.Struct({ logout_token: Schema.String })
+
 /** Every field optional; an absent key leaves the setting unchanged. */
 export const UpdateSettings = Schema.Struct({
   timezone: Schema.optionalKey(Timezone),
@@ -67,7 +97,15 @@ export class AuthGroup extends HttpApiGroup.make("auth").add(
     success: AuthTokens,
     error: RefreshTokenInvalid
   }),
-  HttpApiEndpoint.post("logout", "/auth/logout", { payload: RefreshRequest, success: HttpApiSchema.NoContent })
+  HttpApiEndpoint.post("logout", "/auth/logout", { payload: RefreshRequest, success: HttpApiSchema.NoContent }),
+  HttpApiEndpoint.post("ssoStart", "/auth/sso/start", { success: SsoStarted, error: SsoUnavailable }),
+  HttpApiEndpoint.post("sso", "/auth/sso", { payload: SsoSignIn, success: SsoSignedIn, error: Unauthorized }),
+  HttpApiEndpoint.post("ssoSignOut", "/auth/sso/sign-out", { payload: SsoSignOut, success: SsoSignedOut }),
+  HttpApiEndpoint.post("ssoLogoutNotice", "/auth/sso/logout-notice", {
+    payload: LogoutNotice.pipe(HttpApiSchema.asFormUrlEncoded()),
+    success: HttpApiSchema.NoContent,
+    error: LogoutNoticeInvalid
+  })
 ) {}
 
 export class MeGroup extends HttpApiGroup.make("me").add(

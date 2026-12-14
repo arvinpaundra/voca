@@ -1,4 +1,4 @@
-# Effect 4.1.2 cheat sheet for Voca
+# Effect 4.1.6 cheat sheet for Voca
 
 Names you remember from Effect 2/3 are often wrong. Everything here was checked against the installed package and is used in the reference slice, the `identity` context (`be/src/identity/**`, `be/test/me.test.ts`). **Copy its shape.**
 

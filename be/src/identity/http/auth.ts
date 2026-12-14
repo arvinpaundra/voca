@@ -6,6 +6,7 @@ import { logout } from "../application/logout.ts"
 import type { GoogleOAuth, LearnerRepo, RefreshTokens, TokenSigner } from "../application/ports.ts"
 import { refresh } from "../application/refresh.ts"
 import { signInWithGoogle } from "../application/signInWithGoogle.ts"
+import type { Profiles, SingleSignOn } from "../application/ssoPorts.ts"
 import { toLearner } from "../domain/learner.ts"
 
 /** Public `/auth/*` endpoints. Each one only maps its use case's result and errors to the contract. */
@@ -13,7 +14,7 @@ export const AuthHandlers = HttpApiBuilder.group(
   VocaApi,
   "auth",
   Effect.fn(function* (handlers) {
-    const ports = yield* Effect.context<GoogleOAuth | LearnerRepo | TokenSigner | RefreshTokens | Transaction>()
+    const ports = yield* Effect.context<GoogleOAuth | LearnerRepo | TokenSigner | RefreshTokens | Transaction | SingleSignOn | Profiles>()
     return handlers.handleAll({
       google: ({ payload }) =>
         signInWithGoogle(payload).pipe(
@@ -28,7 +29,11 @@ export const AuthHandlers = HttpApiBuilder.group(
             Effect.fail(new RefreshTokenInvalid({ message: "Refresh token is invalid, expired or revoked" }))
           )
         ),
-      logout: ({ payload }) => logout(payload.refreshToken).pipe(Effect.provideContext(ports))
+      logout: ({ payload }) => logout(payload.refreshToken).pipe(Effect.provideContext(ports)),
+      ssoStart: () => Effect.die("not implemented: IB"),
+      sso: () => Effect.die("not implemented: IB"),
+      ssoSignOut: () => Effect.die("not implemented: IB"),
+      ssoLogoutNotice: () => Effect.die("not implemented: IB")
     })
   })
 )

@@ -8,6 +8,7 @@ const RefreshTokenRow = Schema.Struct({
   id: Schema.BigIntFromString, // selected as `id::text`, like every bigint
   learnerId: Schema.BigIntFromString,
   familyId: Schema.String,
+  ssoSid: Schema.NullOr(Schema.String),
   expiresAt: Schema.DateTimeUtcFromDate,
   usedAt: Schema.NullOr(Schema.DateTimeUtcFromDate),
   revokedAt: Schema.NullOr(Schema.DateTimeUtcFromDate)
@@ -26,20 +27,20 @@ export const RefreshTokensLive = Layer.effect(
       Request: Schema.String,
       Result: RefreshTokenRow,
       execute: (token) => sql`
-        SELECT id::text AS id, learner_id::text AS "learnerId", family_id::text AS "familyId",
+        SELECT id::text AS id, learner_id::text AS "learnerId", family_id::text AS "familyId", sso_sid AS "ssoSid",
                expires_at AS "expiresAt", used_at AS "usedAt", revoked_at AS "revokedAt"
         FROM refresh_tokens WHERE token_hash = ${sha256(token)} FOR UPDATE`
     })
 
     return RefreshTokens.of({
-      issue: (learnerId, familyId) =>
+      issue: (learnerId, familyId, ssoSid) =>
         Effect.gen(function* () {
           const createdAt = yield* now
           const token = newToken()
           const family = familyId ?? crypto.randomUUID()
           yield* sql`
-            INSERT INTO refresh_tokens (learner_id, family_id, token_hash, expires_at, created_at)
-            VALUES (${learnerId}, ${family}, ${sha256(token)}, ${new Date(createdAt.getTime() + LIFETIME_MS)}, ${createdAt})`
+            INSERT INTO refresh_tokens (learner_id, family_id, sso_sid, token_hash, expires_at, created_at)
+            VALUES (${learnerId}, ${family}, ${ssoSid ?? null}, ${sha256(token)}, ${new Date(createdAt.getTime() + LIFETIME_MS)}, ${createdAt})`
           return { token, familyId: family }
         }).pipe(Effect.orDie),
       findForUpdate: (token) => findForUpdate(token).pipe(Effect.orDie),
@@ -53,6 +54,7 @@ export const RefreshTokensLive = Layer.effect(
           Effect.asVoid,
           Effect.orDie
         ),
+      revokeSsoSession: () => Effect.die("not implemented: IB"),
       revokeAllOf: (learnerId) =>
         now.pipe(
           Effect.flatMap((at) =>
